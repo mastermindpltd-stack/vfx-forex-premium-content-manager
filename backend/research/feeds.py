@@ -169,17 +169,27 @@ def fetch_source_feed(
         headers={"User-Agent": USER_AGENT, "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml"},
     )
     try:
-        response = active_client.get(feed_url)
-        if response.is_redirect or 300 <= response.status_code < 400:
-            raise ValueError("Feed redirects are disabled; configure the final HTTPS feed URL directly")
-        response.raise_for_status()
-        final_host = urlparse(str(response.url)).hostname
-        if final_host not in allowed_hosts:
-            raise ValueError("Feed redirected outside its allowlisted host")
-        if len(response.content) > MAX_FEED_BYTES:
-            raise ValueError("Feed exceeds the configured 2 MB response limit")
+        with active_client.stream("GET", feed_url) as response:
+            if response.is_redirect or 300 <= response.status_code < 400:
+                raise ValueError("Feed redirects are disabled; configure the final HTTPS feed URL directly")
+            response.raise_for_status()
+            final_host = urlparse(str(response.url)).hostname
+            if final_host not in allowed_hosts:
+                raise ValueError("Feed response host is not allowlisted")
+            declared_size = response.headers.get("content-length")
+            if declared_size and int(declared_size) > MAX_FEED_BYTES:
+                raise ValueError("Feed exceeds the configured 2 MB response limit")
+            chunks: list[bytes] = []
+            total = 0
+            for chunk in response.iter_bytes():
+                total += len(chunk)
+                if total > MAX_FEED_BYTES:
+                    raise ValueError("Feed exceeds the configured 2 MB response limit")
+                chunks.append(chunk)
+            encoding = response.encoding or "utf-8"
+            xml_text = b"".join(chunks).decode(encoding)
         return parse_feed_xml(
-            response.text,
+            xml_text,
             source_id=str(source["id"]),
             publisher=str(source["name"]),
             tier=str(source["tier"]),
