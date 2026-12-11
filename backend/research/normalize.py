@@ -7,7 +7,7 @@ import unicodedata
 
 def normalize_topic(value: str) -> str:
     text = unicodedata.normalize("NFKC", value).casefold()
-    text = re.sub(r"[^\\w\\s]", " ", text)
+    text = re.sub(r"[^\w\s]", " ", text)
     return " ".join(text.split())
 
 
