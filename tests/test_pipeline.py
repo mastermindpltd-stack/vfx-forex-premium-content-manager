@@ -1,6 +1,5 @@
 import json
 from datetime import date
-from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -121,3 +120,44 @@ def test_pipeline_skips_duplicate_before_generation(tmp_path):
             content_date=date(2026, 12, 11),
             topic_history=[{"topic": "Forex basics", "created_at": "2026-12-01T00:00:00Z"}],
         )
+
+
+def test_load_content_brief_preserves_source_claim_links(tmp_path):
+    from backend.research.pipeline import load_content_brief
+
+    path = tmp_path / "brief.json"
+    path.write_text(json.dumps({
+        "topic": "Central bank policy statement",
+        "primary_language": "english",
+        "verified_facts": [{
+            "claim_id": "claim1",
+            "text": "The central bank published a statement.",
+            "source_ids": ["fed"],
+        }],
+        "source_references": [{
+            "source_id": "fed",
+            "publisher": "Federal Reserve",
+            "url": "https://www.federalreserve.gov/release",
+            "published_at": "2026-12-11T07:00:00Z",
+        }],
+        "market_interpretation": "No directional forecast.",
+        "reviewed_evergreen": False,
+    }), encoding="utf-8")
+    brief = load_content_brief(path)
+    assert brief.verified_facts[0].source_ids == ("fed",)
+    assert brief.source_references[0].publisher == "Federal Reserve"
+
+
+def test_load_content_brief_rejects_unknown_source_id(tmp_path):
+    from backend.research.pipeline import load_content_brief
+
+    path = tmp_path / "brief.json"
+    path.write_text(json.dumps({
+        "topic": "Policy statement",
+        "primary_language": "english",
+        "verified_facts": [{"claim_id": "c1", "text": "A fact", "source_ids": ["unknown"]}],
+        "source_references": [],
+        "reviewed_evergreen": False,
+    }), encoding="utf-8")
+    with pytest.raises(ValueError, match="unknown source"):
+        load_content_brief(path)
