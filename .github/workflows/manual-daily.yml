@@ -48,10 +48,23 @@ jobs:
               raise SystemExit("Brief must be an existing repository-relative JSON file.")
           if not os.environ.get("OPENAI_API_KEY"):
               raise SystemExit("OPENAI_API_KEY GitHub Secret is required.")
-          for key in ("DR_WOLF_REFERENCE_PATH",):
-              path = Path(os.environ[key])
+          required_assets = (
+              "DR_WOLF_REFERENCE_PATH",
+              "FONT_TANGLISH_PATH",
+              "FONT_ENGLISH_PATH",
+              "FONT_HINDI_PATH",
+          )
+          for key in required_assets:
+              configured = os.environ.get(key, "").strip()
+              if not configured:
+                  raise SystemExit(f"{key} must be configured before generation.")
+              path = Path(configured)
               if not path.is_file():
-                  raise SystemExit(f"Missing approved character reference: {path}")
+                  raise SystemExit(f"Missing required brand asset for {key}: {path}")
+          if not Path(os.environ["DR_WOLF_REFERENCE_PATH"]).resolve().is_relative_to(
+              Path("brand").resolve()
+          ):
+              raise SystemExit("DR_WOLF_REFERENCE_PATH must point to an approved file inside brand/.")
           PY
       - name: Generate reviewed daily pack
         run: |
