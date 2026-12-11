@@ -164,8 +164,8 @@ def sync_dashboard_snapshot(
 
     dashboard_path = public_root / "data" / "dashboard.json"
     dashboard = json.loads(dashboard_path.read_text(encoding="utf-8")) if dashboard_path.exists() else {
-        "pipeline_status": "manual_only",
-        "schedule": {"enabled": False, "target": "07:00 Asia/Kolkata"},
+        "pipeline_status": "automatic_daily",
+        "schedule": {"enabled": True, "target": "07:00 Asia/Kolkata"},
         "research_leads": 0,
         "history": [],
     }
@@ -191,8 +191,8 @@ def sync_dashboard_snapshot(
     })
     dashboard.update({
         "generated_at": created_at,
-        "pipeline_status": "manual_only",
-        "schedule": {"enabled": False, "target": "07:00 Asia/Kolkata"},
+        "pipeline_status": "automatic_daily",
+        "schedule": {"enabled": True, "target": "07:00 Asia/Kolkata"},
         "latest_pack": latest,
         "history": history[:100],
     })
