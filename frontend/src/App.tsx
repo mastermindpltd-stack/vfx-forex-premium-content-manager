@@ -283,7 +283,7 @@ function App() {
 
           {page === "history" && (
             <section className="panel">
-              <div className="panel-heading"><div><div className="eyebrow">ARCHIVE</div><h3>Generated content history</h3></div><StatusPill muted>{data.history.length} packs</StatusPill></div>
+              <div className="panel-heading"><div><div className="eyebrow">ARCHIVE</div><h3>Generated content history</h3></div><StatusPill muted>{`${data.history.length} packs`}</StatusPill></div>
               {data.history.length ? (
                 <div className="history-list">
                   {data.history.map((item, index) => (
