@@ -121,3 +121,25 @@ def test_writer_requires_api_key_and_rejects_non_json_output():
             OpenAIContentWriter("secret", client=client).generate(brief())
     finally:
         client.close()
+
+def test_writer_accepts_json_fenced_response():
+    output = valid_output()
+
+    def handler(request):
+        return httpx.Response(200, json={"output": [{
+            "type": "message",
+            "content": [{"type": "output_text", "text": " ```json\n" + json.dumps(output) + "\n``` "}]
+        }]})
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    try:
+        assert OpenAIContentWriter("secret", client=client).generate(brief()).topic == brief().topic
+    finally:
+        client.close()
+
+
+def test_model_cannot_return_non_string_provenance_ids():
+    data = valid_output()
+    data["source_ids_used"] = [{"invented": "id"}]
+    with pytest.raises(ValueError, match="list of strings"):
+        validate_content_draft(data, brief())
