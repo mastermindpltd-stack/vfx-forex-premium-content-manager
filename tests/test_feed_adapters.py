@@ -123,3 +123,15 @@ def test_fetch_feed_rejects_redirects():
             fetch_source_feed(source, client=client)
     finally:
         client.close()
+
+def test_xml_entities_are_rejected_by_hardened_parser():
+    import pytest
+    from defusedxml.common import DefusedXmlException
+
+    xml = """<!DOCTYPE rss [<!ENTITY x "expanded">]><rss><channel>
+      <item><title>&x;</title><link>https://example.com</link>
+      <pubDate>Fri, 11 Dec 2026 10:00:00 GMT</pubDate></item>
+    </channel></rss>"""
+    with pytest.raises(DefusedXmlException):
+        parse_feed_xml(xml, source_id="x", publisher="X", tier="primary",
+                       feed_url="https://example.com/feed.xml")
