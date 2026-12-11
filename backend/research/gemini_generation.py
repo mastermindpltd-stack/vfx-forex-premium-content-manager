@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import base64
 import json
+import time
 from dataclasses import dataclass
 from io import BytesIO
 from pathlib import Path
@@ -21,10 +22,32 @@ def _post(model: str, api_key: str, payload: dict[str, Any]) -> dict[str, Any]:
     if not api_key:
         raise RuntimeError("GEMINI_API_KEY is required; add it once in GitHub Actions secrets.")
     url = f"{API_ROOT}/{model}:generateContent"
+    retryable_statuses = {429, 500, 502, 503, 504}
+    last_error: Exception | None = None
     with httpx.Client(timeout=httpx.Timeout(180.0, connect=15.0), follow_redirects=False) as client:
-        response = client.post(url, params={"key": api_key}, json=payload)
-        response.raise_for_status()
-        result = response.json()
+        for attempt in range(5):
+            try:
+                response = client.post(url, params={"key": api_key}, json=payload)
+                if response.status_code in retryable_statuses and attempt < 4:
+                    retry_after = response.headers.get("Retry-After")
+                    try:
+                        delay = min(max(float(retry_after), 1.0), 60.0) if retry_after else min(2 ** attempt * 3, 30)
+                    except ValueError:
+                        delay = min(2 ** attempt * 3, 30)
+                    time.sleep(delay)
+                    continue
+                response.raise_for_status()
+                result = response.json()
+                break
+            except (httpx.TimeoutException, httpx.TransportError) as exc:
+                last_error = exc
+                if attempt >= 4:
+                    raise RuntimeError(f"Gemini API request failed after 5 attempts: {exc}") from exc
+                time.sleep(min(2 ** attempt * 3, 30))
+        else:
+            if last_error:
+                raise RuntimeError(f"Gemini API request failed after 5 attempts: {last_error}") from last_error
+            raise RuntimeError("Gemini API request failed after 5 attempts.")
     if not isinstance(result, dict):
         raise ValueError("Gemini API returned an invalid response")
     return result
