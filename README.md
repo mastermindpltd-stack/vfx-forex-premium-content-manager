@@ -1,0 +1,32 @@
+# VFX FOREX Premium Content Manager
+
+A research-first editorial content platform for VFX FOREX. The initial release establishes the project architecture and safety rules; automated financial publishing remains disabled until source verification, visual QA, and end-to-end tests pass.
+
+## Daily output
+- One Instagram feed post (1080x1350)
+- One Instagram story (1080x1920)
+- Captions, CTA, hashtags, source references, and research notes
+- Date-stamped ZIP: `VFX_FOREX_YYYY-MM-DD.zip`
+
+## Architecture
+- `frontend/`: responsive React + TypeScript dashboard
+- `backend/`: Python research, verification, editorial, rendering, QA, and packaging services
+- `brand/`: approved DR.WOLF and VFX FOREX assets
+- `data/`: source registry and topic/content ledgers
+- `.github/workflows/`: scheduled and manual workflows
+
+## Safety and editorial policy
+1. Official central-bank and government releases are authoritative for their own data.
+2. News claims require source URLs, publication timestamps, and corroboration where material.
+3. Clearly label confirmed facts separately from market interpretation.
+4. Never invent prices, events, statistics, quotes, or chart data.
+5. If research fails verification, use a reviewed evergreen educational topic.
+6. Do not publish automatically until the complete content pack passes factual, visual, and packaging QA.
+7. Respect source terms, robots policies, rate limits, and licensed-feed requirements.
+8. Never commit credentials. Use GitHub Actions Secrets and local environment variables.
+
+## Development status
+Stage 1 repository foundation. No claim is made that daily generation or publishing is operational yet.
+
+## Target schedule
+07:00 Asia/Kolkata (01:30 UTC). GitHub Actions cron is UTC and may require operational monitoring.
