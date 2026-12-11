@@ -38,7 +38,7 @@ A research-first editorial content platform for VFX FOREX. The initial release e
 - Stage 10: responsive React dashboard committed with Overview, Research, Content Preview, History/Downloads and Automation sections.
 - Stage 11: successful manual pack generation can refresh dashboard JSON, copy feed/story previews and expose the dated ZIP download.
 - Stage 12: an explicitly approved, manual-only GitHub Actions workflow can generate a pack, update history/dashboard data, build the dashboard and upload a ZIP artifact. No 7 AM schedule or Instagram publishing is enabled.
-- Stage 13: Cloudflare Pages deployment workflow added; deploys the built dashboard from GitHub Actions using the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets. Create the Pages project once in Cloudflare before the first deployment.
+- Stage 13: GitHub Pages deployment workflow configured for this public repository; build and deploy run through GitHub Actions.
 - Manual research-to-copy-to-visual-to-ZIP orchestration is available. Automated research scheduling, dashboard and publishing are not implemented yet.
 - Automatic publishing remains disabled until live-source and end-to-end QA gates pass.
 
