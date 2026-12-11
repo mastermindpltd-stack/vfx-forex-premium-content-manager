@@ -13,6 +13,7 @@ Implemented under `backend/research/`:
 - `copywriting.py`: research-grounded OpenAI Responses API writer; validates fact/source IDs, creates one feed/story text pack and Tanglish, English and Hindi headline/caption variants.
 - `image_generation.py`: OpenAI Image API generation and reference-image edits, with explicit approval/path gates and exact canvas validation.
 - `rendering.py`: Pillow-based exact 1080×1350 feed and 1080×1920 story rendering, crop-without-stretch, dark text-safe gradient, and multilingual font requirement.
+- `packaging.py`: validates both PNG canvases, source/claim references, 45-day topic history, approved brand assets, and writes a date-based ZIP with the required directory structure.
 - `cli.py`: local registry validation by default; network access only when explicitly invoked with `--fetch-feeds`.
 
 ### Configured official feeds
@@ -47,6 +48,10 @@ The Image API uses `gpt-image-2.5-sunburst` by default. Generation masters use 1
 
 Set `OPENAI_API_KEY` and optionally `OPENAI_MODEL` (default: `gpt-6.2-astra`). Build a `ContentBrief` only from verified claims with timestamped source references, or from a reviewed evergreen topic, then call `OpenAIContentWriter.generate()`. The Responses API returns JSON text which is validated before a draft is returned. This stage creates copy only; it does not create images or publish.
 
+### Daily ZIP packaging
+
+Call `package_daily_content()` with the validated draft, both final PNG paths, verified facts, source references, reviewed-evergreen status and topic history. It creates `VFX_FOREX_YYYY-MM-DD.zip`, validates the archive after writing, and refuses to overwrite an existing date pack or package unapproved brand assets. It does not publish the ZIP.
+
 ### Run locally
 
 ```bash
@@ -63,4 +68,4 @@ Publisher-name diversity is only a first-pass independence check. Distinct publi
 
 ### Not implemented yet
 
-Secondary-news discovery adapters and the OpenAI copywriter are implemented but are not wired into a scheduled content pipeline. No calendar API integration, end-to-end research-to-asset orchestration, ZIP packaging, dashboard, or publishing are operational. The visual modules are implemented and mock-tested, but no production images have been generated. Do not schedule a production run or publish from this stage.
+Secondary-news discovery adapters and the OpenAI copywriter are implemented but are not wired into a scheduled content pipeline. No calendar API integration, end-to-end research-to-asset orchestration, dashboard, or publishing are operational. ZIP packaging is implemented but not yet connected to a daily orchestrator. The visual modules are implemented and mock-tested, but no production images have been generated. Do not schedule a production run or publish from this stage.
