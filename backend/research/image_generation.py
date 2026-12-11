@@ -56,6 +56,8 @@ def _decode_image(payload: dict[str, Any], *, model: str, size: str, request_id:
         raise ValueError("Generated image exceeds the 30 MB safety limit")
     try:
         with Image.open(BytesIO(image_bytes)) as image:
+            if image.size != validate_generation_size(size):
+                raise ValueError("Generated image dimensions do not match the requested canvas")
             image.verify()
     except Exception as exc:
         raise ValueError("Image API returned an invalid image file") from exc
@@ -140,7 +142,10 @@ class OpenAIImageGenerator:
                 reference.verify()
         except Exception as exc:
             raise ValueError("Character reference is not a valid image") from exc
-        mime = "image/jpeg" if path.suffix.lower() in {".jpg", ".jpeg"} else "image/png"
+        mime_by_suffix = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp"}
+        mime = mime_by_suffix.get(path.suffix.lower())
+        if mime is None:
+            raise ValueError("Character reference must be JPEG, PNG or WebP")
         own = self.client is None
         client = self.client or httpx.Client(
             timeout=httpx.Timeout(180.0, connect=10.0), follow_redirects=False
