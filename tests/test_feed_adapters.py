@@ -135,3 +135,49 @@ def test_xml_entities_are_rejected_by_hardened_parser():
     with pytest.raises(DefusedXmlException):
         parse_feed_xml(xml, source_id="x", publisher="X", tier="primary",
                        feed_url="https://example.com/feed.xml")
+
+def test_fetch_source_feed_uses_allowlisted_https_and_parses_response():
+    import httpx
+    from backend.research.feeds import fetch_source_feed
+
+    xml = b"""<rss><channel><item><title>Official rate announcement</title>
+    <link>https://www.federalreserve.gov/release</link>
+    <pubDate>Fri, 11 Dec 2026 10:00:00 GMT</pubDate></item></channel></rss>"""
+
+    def handler(request):
+        return httpx.Response(200, content=xml, headers={"Content-Type": "application/rss+xml"})
+
+    client = httpx.Client(transport=httpx.MockTransport(handler), follow_redirects=False)
+    source = {
+        "id": "fed", "name": "Federal Reserve", "tier": "primary",
+        "feed_url": "https://www.federalreserve.gov/feeds/press_all.xml",
+        "feed_allowed_hosts": ["www.federalreserve.gov"],
+    }
+    try:
+        items = fetch_source_feed(source, client=client)
+        assert len(items) == 1
+        assert items[0].title == "Official rate announcement"
+    finally:
+        client.close()
+
+
+def test_fetch_source_feed_rejects_oversized_content_length():
+    import httpx
+    import pytest
+    from backend.research.feeds import MAX_FEED_BYTES, fetch_source_feed
+
+    def handler(request):
+        return httpx.Response(200, content=b"<rss/>",
+                              headers={"Content-Length": str(MAX_FEED_BYTES + 1)})
+
+    client = httpx.Client(transport=httpx.MockTransport(handler), follow_redirects=False)
+    source = {
+        "id": "fed", "name": "Federal Reserve", "tier": "primary",
+        "feed_url": "https://www.federalreserve.gov/feeds/press_all.xml",
+        "feed_allowed_hosts": ["www.federalreserve.gov"],
+    }
+    try:
+        with pytest.raises(ValueError, match="2 MB"):
+            fetch_source_feed(source, client=client)
+    finally:
+        client.close()
