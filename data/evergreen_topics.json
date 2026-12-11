@@ -1,0 +1,25 @@
+{
+  "items": [
+    {
+      "id": "fx-risk-management-001",
+      "topic": "How position sizing changes with stop-loss distance",
+      "topic_cluster": "forex risk management position sizing",
+      "reviewed": true,
+      "review_note": "General educational concept; do not imply guaranteed returns or prescribe a trade."
+    },
+    {
+      "id": "central-bank-guidance-001",
+      "topic": "How central bank guidance can influence currency expectations",
+      "topic_cluster": "central bank guidance currency expectations",
+      "reviewed": true,
+      "review_note": "Explain mechanisms and uncertainty; do not present a directional forecast as fact."
+    },
+    {
+      "id": "economic-calendar-001",
+      "topic": "How to read an economic calendar without overreacting to one release",
+      "topic_cluster": "economic calendar data interpretation",
+      "reviewed": true,
+      "review_note": "Educational content; explain forecast, previous, actual and revision distinctions."
+    }
+  ]
+}
