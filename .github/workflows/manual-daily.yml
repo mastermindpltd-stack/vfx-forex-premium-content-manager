@@ -1,0 +1,80 @@
+name: Manual VFX FOREX Daily Content
+
+on:
+  workflow_dispatch:
+    inputs:
+      approve_dr_wolf_reference:
+        description: "Confirm the DR.WOLF reference in brand/ is approved for this run"
+        required: true
+        type: boolean
+        default: false
+      brief_path:
+        description: "Path to a reviewed JSON brief in the repository"
+        required: true
+        type: string
+        default: "data/daily_brief.json"
+
+permissions:
+  contents: write
+
+jobs:
+  generate-daily-pack:
+    if: ${{ inputs.approve_dr_wolf_reference == true }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      OPENAI_MODEL: ${{ vars.OPENAI_MODEL || 'gpt-6.2-astra' }}
+      OPENAI_IMAGE_MODEL: ${{ vars.OPENAI_IMAGE_MODEL || 'gpt-image-2.5-sunburst' }}
+      DR_WOLF_REFERENCE_PATH: ${{ vars.DR_WOLF_REFERENCE_PATH || 'brand/dr_wolf_reference.jpg' }}
+      FONT_TANGLISH_PATH: ${{ vars.FONT_TANGLISH_PATH || 'brand/fonts/NotoSansTamil-Regular.ttf' }}
+      FONT_ENGLISH_PATH: ${{ vars.FONT_ENGLISH_PATH || 'brand/fonts/Inter-Regular.ttf' }}
+      FONT_HINDI_PATH: ${{ vars.FONT_HINDI_PATH || 'brand/fonts/NotoSansDevanagari-Regular.ttf' }}
+      BRIEF_PATH: ${{ inputs.brief_path }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install backend dependencies
+        run: python -m pip install --upgrade pip -r requirements.txt
+      - name: Validate manual generation prerequisites
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          brief = Path(os.environ["BRIEF_PATH"])
+          if brief.is_absolute() or ".." in brief.parts or not brief.is_file():
+              raise SystemExit("Brief must be an existing repository-relative JSON file.")
+          if not os.environ.get("OPENAI_API_KEY"):
+              raise SystemExit("OPENAI_API_KEY GitHub Secret is required.")
+          for key in ("DR_WOLF_REFERENCE_PATH",):
+              path = Path(os.environ[key])
+              if not path.is_file():
+                  raise SystemExit(f"Missing approved character reference: {path}")
+          PY
+      - name: Generate reviewed daily pack
+        run: |
+          python -m backend.research.cli --run-daily --brief "$BRIEF_PATH" --approve-dr-wolf-reference
+      - name: Build dashboard
+        working-directory: frontend
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+      - name: Persist daily pack and dashboard snapshot
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/content_history.json data/topic_ledger.json
+          git add frontend/public/data/dashboard.json frontend/public/downloads frontend/public/previews
+          git commit -m "chore: generate VFX FOREX daily content pack" || echo "No repository changes to commit."
+          git push
+      - name: Upload daily ZIP and dashboard build
+        uses: actions/upload-artifact@v4
+        with:
+          name: VFX-FOREX-Daily-${{ github.run_number }}
+          path: |
+            output/VFX_FOREX_*.zip
+            frontend/dist/
+          if-no-files-found: error
+          retention-days: 30
