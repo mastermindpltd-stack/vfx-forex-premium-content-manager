@@ -77,10 +77,15 @@ def test_pipeline_creates_zip_and_persists_history_after_success(tmp_path):
         content_date=date(2026, 12, 11),
         content_history_path=history,
         topic_ledger_path=ledger,
+        dashboard_public_directory=tmp_path / "frontend" / "public",
     )
     assert result.package.filename == "VFX_FOREX_2026-12-11.zip"
     assert load_history_items(history)[0]["status"] == "generated"
     assert json.loads(ledger.read_text(encoding="utf-8"))["items"][0]["topic_cluster"]
+    dashboard = json.loads((tmp_path / "frontend/public/data/dashboard.json").read_text(encoding="utf-8"))
+    assert dashboard["latest_pack"]["zip_filename"] == result.package.filename
+    assert (tmp_path / "frontend/public/downloads" / result.package.filename).is_file()
+    assert (tmp_path / "frontend/public/previews/2026-12-11/post.png").is_file()
 
 
 def test_pipeline_fails_closed_without_reference_approval(tmp_path):
