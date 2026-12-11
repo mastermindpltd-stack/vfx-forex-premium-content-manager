@@ -42,7 +42,9 @@ REQUIRED_ENTRIES = {
     "00_DAILY_CONTENT_GUIDE.txt",
     "01_INSTAGRAM_POST/post.png",
     "01_INSTAGRAM_POST/caption.txt",
+    "01_INSTAGRAM_POST/language_variants.txt",
     "01_INSTAGRAM_POST/source_references.txt",
+    "04_BRAND_ASSETS/",
     "02_INSTAGRAM_STORY/story.png",
     "02_INSTAGRAM_STORY/story_text.txt",
     "02_INSTAGRAM_STORY/source_references.txt",
@@ -102,6 +104,18 @@ def _validate_pack(pack: DailyPack, history: list[dict[str, Any]], pack_date: da
             raise PermissionError("Only existing approved assets inside brand/ may be packaged")
 
 
+def _language_variants_text(draft: ContentDraft) -> str:
+    lines: list[str] = []
+    for language in ("tanglish", "english", "hindi"):
+        variant = draft.language_variants[language]
+        lines.extend([
+            f"[{language.upper()}]",
+            f"Feed headline: {variant['feed_headline']}",
+            f"Story headline: {variant['story_headline']}",
+            f"Caption: {variant['caption']}",
+            "",
+        ])
+    return "\n".join(lines).rstrip() + "\n"
 def _story_text(draft: ContentDraft) -> str:
     return "\n".join([
         draft.story_headline,
@@ -176,7 +190,9 @@ def package_daily_content(
         "00_DAILY_CONTENT_GUIDE.txt": guide.encode("utf-8"),
         "01_INSTAGRAM_POST/post.png": pack.feed_image_path.read_bytes(),
         "01_INSTAGRAM_POST/caption.txt": caption.encode("utf-8"),
+        "01_INSTAGRAM_POST/language_variants.txt": _language_variants_text(pack.draft).encode("utf-8"),
         "01_INSTAGRAM_POST/source_references.txt": source_text.encode("utf-8"),
+        "04_BRAND_ASSETS/": b"",
         "02_INSTAGRAM_STORY/story.png": pack.story_image_path.read_bytes(),
         "02_INSTAGRAM_STORY/story_text.txt": _story_text(pack.draft).encode("utf-8"),
         "02_INSTAGRAM_STORY/source_references.txt": source_text.encode("utf-8"),
