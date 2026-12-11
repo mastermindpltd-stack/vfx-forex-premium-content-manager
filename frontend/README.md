@@ -27,4 +27,4 @@ The current dashboard is a read-only UI. It reads static JSON snapshots from `pu
 - History & downloads: generated ZIP history when the snapshot is populated.
 - Automation: schedule state and production prerequisites.
 
-The manual daily pipeline refreshes `public/data/dashboard.json` and copies ZIPs/previews into `public/downloads/` and `public/previews/`. Rebuild after each run to include the latest snapshot. The dashboard build does not deploy the site. GitHub Pages or another host must be configured after credentials and approved assets are in place.
+The manual daily pipeline refreshes `public/data/dashboard.json` and copies ZIPs/previews into `public/downloads/` and `public/previews/`. Rebuild after each run to include the latest snapshot. The GitHub Actions workflow builds and deploys the dashboard to GitHub Pages when frontend files change. The repository Pages source must be set to GitHub Actions.
