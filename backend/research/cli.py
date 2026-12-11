@@ -1,11 +1,17 @@
-"""Local research tools. Network fetching is opt-in; this CLI never publishes content."""
+"""Local research utilities and manual daily content generation CLI."""
 from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
 
+from dotenv import load_dotenv
+
 from .feeds import collect_configured_feeds, feed_items_to_dicts
+from .image_generation import OpenAIImageGenerator
+from .pipeline import load_content_brief, run_daily_pipeline
+from .copywriting import OpenAIContentWriter
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -29,18 +35,59 @@ def fetch_feeds(output_path: Path) -> tuple[int, int]:
         "items": feed_items_to_dicts(items),
         "source_errors": errors,
     }
-    output_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    output_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
     return len(items), len(errors)
 
 
+def run_manual_daily(args: argparse.Namespace) -> None:
+    if not args.brief:
+        raise ValueError("--brief is required with --run-daily")
+    if not args.approve_dr_wolf_reference:
+        raise PermissionError("Pass --approve-dr-wolf-reference only after approving the brand reference")
+    brief = load_content_brief(args.brief)
+    api_key = os.getenv("OPENAI_API_KEY")
+    writer = OpenAIContentWriter(api_key, model=os.getenv("OPENAI_MODEL", "gpt-6.2-astra"))
+    image_generator = OpenAIImageGenerator(
+        api_key, model=os.getenv("OPENAI_IMAGE_MODEL", "gpt-image-2.5-sunburst")
+    )
+    reference = os.getenv("DR_WOLF_REFERENCE_PATH", "brand/dr_wolf_reference.jpg")
+    font_paths = {
+        "tanglish": os.getenv("FONT_TANGLISH_PATH"),
+        "english": os.getenv("FONT_ENGLISH_PATH"),
+        "hindi": os.getenv("FONT_HINDI_PATH"),
+    }
+    result = run_daily_pipeline(
+        brief,
+        writer=writer,
+        image_generator=image_generator,
+        reference_path=reference,
+        brand_directory=ROOT / "brand",
+        reference_approved=True,
+        output_directory=args.output_directory,
+        font_paths=font_paths,
+        content_history_path=ROOT / "data/content_history.json",
+        topic_ledger_path=ROOT / "data/topic_ledger.json",
+    )
+    print(f"Created {result.package.zip_path}")
+    print(f"SHA-256: {result.package.sha256}")
+    print("Publishing is disabled; review the pack before posting.")
+
+
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="VFX FOREX research feed utilities")
-    parser.add_argument("--fetch-feeds", action="store_true", help="Fetch explicitly configured official RSS/Atom feeds")
-    parser.add_argument("--output", type=Path, default=ROOT / "output/research/latest_feed_items.json")
+    load_dotenv()
+    parser = argparse.ArgumentParser(description="VFX FOREX research and content tools")
+    parser.add_argument("--fetch-feeds", action="store_true", help="Fetch configured official RSS/Atom feeds")
+    parser.add_argument("--feed-output", type=Path, default=ROOT / "output/research/latest_feed_items.json")
+    parser.add_argument("--run-daily", action="store_true", help="Run one manual content pack from a reviewed brief")
+    parser.add_argument("--brief", type=Path, help="Path to a human-reviewed JSON content brief")
+    parser.add_argument("--approve-dr-wolf-reference", action="store_true", help="Explicitly approve the configured DR.WOLF reference for this run")
+    parser.add_argument("--output-directory", type=Path, default=ROOT / "output")
     args = parser.parse_args()
     print(f"Validated {validate_source_registry()} registered sources")
     if args.fetch_feeds:
-        count, failures = fetch_feeds(args.output)
-        print(f"Fetched {count} unique feed entries; {failures} source errors; wrote {args.output}")
-    else:
-        print("No network requests made. Use --fetch-feeds to fetch configured RSS/Atom sources.")
+        count, failures = fetch_feeds(args.feed_output)
+        print(f"Fetched {count} unique feed entries; {failures} source errors; wrote {args.feed_output}")
+    if args.run_daily:
+        run_manual_daily(args)
+    if not args.fetch_feeds and not args.run_daily:
+        print("No network requests made. Use --fetch-feeds or --run-daily explicitly.")
