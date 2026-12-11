@@ -10,6 +10,7 @@ Implemented under `backend/research/`:
 - `feeds.py`: RSS 2.0 and Atom parsing, publication timestamp extraction, feed-host allowlists, redirect rejection, bounded streaming, hardened XML parsing and duplicate-headline suppression.
 - `economic_data.py`: FRED observations, BLS time-series data (public v1 or registered v2), and generic BEA GetData queries.
 - `secondary_news.py`: Finnhub Forex/general market-news discovery and NewsAPI Everything search; keeps publisher, original article URL and publication timestamp, but does not download article bodies.
+- `copywriting.py`: research-grounded OpenAI Responses API writer; validates fact/source IDs, creates one feed/story text pack and Tanglish, English and Hindi headline/caption variants.
 - `cli.py`: local registry validation by default; network access only when explicitly invoked with `--fetch-feeds`.
 
 ### Configured official feeds
@@ -36,6 +37,10 @@ Store keys only in local environment variables or GitHub Actions Secrets. `.env.
 - NewsAPI uses the `X-Api-Key` header and its `/v2/everything` endpoint. The client validates query/page size and parses the publisher's UTC `publishedAt` value.
 - Both providers are discovery layers only. Preserve the original publisher and article URL; do not treat an aggregator as an independent publisher, and do not republish article bodies. Confirm that the selected provider plan permits production use before enabling it. Finnhub plan limits and NewsAPI account terms still apply.
 
+### Copywriting
+
+Set `OPENAI_API_KEY` and optionally `OPENAI_MODEL` (default: `gpt-6.2-astra`). Build a `ContentBrief` only from verified claims with timestamped source references, or from a reviewed evergreen topic, then call `OpenAIContentWriter.generate()`. The Responses API returns JSON text which is validated before a draft is returned. This stage creates copy only; it does not create images or publish.
+
 ### Run locally
 
 ```bash
@@ -52,4 +57,4 @@ Publisher-name diversity is only a first-pass independence check. Distinct publi
 
 ### Not implemented yet
 
-Secondary-news discovery adapters are implemented but are not wired into a scheduled collection pipeline. No calendar API integration, AI copy generation, image generation, rendering, final asset QA, ZIP packaging, dashboard, or publishing are operational. Do not schedule a production run or publish from this stage.
+Secondary-news discovery adapters and the OpenAI copywriter are implemented but are not wired into a scheduled content pipeline. No calendar API integration, image generation, rendering, final asset QA, ZIP packaging, dashboard, or publishing are operational. Do not schedule a production run or publish from this stage.
