@@ -67,6 +67,7 @@ def run_manual_daily(args: argparse.Namespace) -> None:
         font_paths=font_paths,
         content_history_path=ROOT / "data/content_history.json",
         topic_ledger_path=ROOT / "data/topic_ledger.json",
+        dashboard_public_directory=ROOT / "frontend/public",
     )
     print(f"Created {result.package.zip_path}")
     print(f"SHA-256: {result.package.sha256}")
