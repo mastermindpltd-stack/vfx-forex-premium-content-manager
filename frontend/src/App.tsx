@@ -230,7 +230,7 @@ function App() {
                     <div className="empty-state">
                       <div className="empty-icon">＋</div>
                       <strong>No daily content yet</strong>
-                      <p>Export a reviewed Google Flow visual, then run the approved brief and copy through the manual packager.</p>
+                      <p>Add the Gemini API key once; scheduled generation then creates the daily content pack automatically.</p>
                       <button className="quiet-button" onClick={() => setPage("automation")} type="button">
                         View generation requirements
                       </button>
@@ -241,7 +241,7 @@ function App() {
                   <div className="panel-heading"><div><div className="eyebrow">SYSTEM HEALTH</div><h3>Production gates</h3></div></div>
                   <div className="gate-row"><span>Research verification</span><StatusPill>Implemented</StatusPill></div>
                   <div className="gate-row"><span>Copy and language variants</span><StatusPill>Implemented</StatusPill></div>
-                  <div className="gate-row"><span>Google Flow visual import</span><StatusPill muted>Awaiting first export</StatusPill></div>
+                  <div className="gate-row"><span>Gemini automatic visual generation</span><StatusPill muted>API key setup required</StatusPill></div>
                   <div className="gate-row"><span>ZIP and QA</span><StatusPill>Implemented</StatusPill></div>
                   <div className="gate-row"><span>Auto publishing</span><StatusPill muted>Disabled</StatusPill></div>
                 </article>
