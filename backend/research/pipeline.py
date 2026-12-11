@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from .copywriting import ContentBrief, OpenAIContentWriter
+from .copywriting import ContentBrief, OpenAIContentWriter, SourceReference, VerifiedFact
 from .image_generation import OpenAIImageGenerator
 from .packaging import DailyPack, PackageResult, package_daily_content
 from .rendering import compose_instagram_asset
@@ -38,6 +38,34 @@ def load_history_items(path: str | Path) -> list[dict[str, Any]]:
     if not isinstance(items, list):
         raise ValueError(f"History file must contain an items list: {history_path}")
     return items
+
+
+def load_content_brief(path: str | Path) -> ContentBrief:
+    """Load a human-reviewed JSON brief; facts and sources remain explicitly linked."""
+    payload = json.loads(Path(path).read_text(encoding="utf-8"))
+    facts = tuple(
+        VerifiedFact(
+            claim_id=item["claim_id"], text=item["text"], source_ids=tuple(item["source_ids"])
+        )
+        for item in payload.get("verified_facts", [])
+    )
+    sources = tuple(
+        SourceReference(
+            source_id=item["source_id"], publisher=item["publisher"],
+            url=item["url"], published_at=item["published_at"]
+        )
+        for item in payload.get("source_references", [])
+    )
+    brief = ContentBrief(
+        topic=payload["topic"],
+        primary_language=payload.get("primary_language", "tanglish"),
+        verified_facts=facts,
+        source_references=sources,
+        market_interpretation=payload.get("market_interpretation", ""),
+        reviewed_evergreen=payload.get("reviewed_evergreen", False),
+    )
+    brief.validate()
+    return brief
 
 
 def _atomic_json_write(path: Path, document: dict[str, Any]) -> None:
