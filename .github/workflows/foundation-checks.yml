@@ -1,0 +1,38 @@
+name: Foundation Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-foundation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Validate JSON registries
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          for path in sorted(Path("data").glob("*.json")):
+              json.loads(path.read_text(encoding="utf-8"))
+              print(f"OK {path}")
+          PY
+      - name: Compile Python modules (when present)
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          files = list(Path("backend").rglob("*.py"))
+          for path in files:
+              compile(path.read_text(encoding="utf-8"), str(path), "exec")
+          print(f"Validated {len(files)} Python files")
+          PY
