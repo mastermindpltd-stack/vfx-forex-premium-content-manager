@@ -132,9 +132,13 @@ def validate_content_draft(data: dict[str, Any], brief: ContentBrief) -> Content
     allowed_claims = {item.claim_id for item in brief.verified_facts}
     source_ids = data.get("source_ids_used")
     claim_ids = data.get("claim_ids_used")
-    if not isinstance(source_ids, list) or not set(source_ids).issubset(allowed_sources):
+    if not isinstance(source_ids, list) or any(not isinstance(item, str) for item in source_ids):
+        raise ValueError("source_ids_used must be a list of strings")
+    if not set(source_ids).issubset(allowed_sources):
         raise ValueError("Generated content referenced a source ID not present in the brief")
-    if not isinstance(claim_ids, list) or not set(claim_ids).issubset(allowed_claims):
+    if not isinstance(claim_ids, list) or any(not isinstance(item, str) for item in claim_ids):
+        raise ValueError("claim_ids_used must be a list of strings")
+    if not set(claim_ids).issubset(allowed_claims):
         raise ValueError("Generated content referenced a claim ID not present in the brief")
     if brief.verified_facts and (not source_ids or not claim_ids):
         raise ValueError("News-based content must identify the verified sources and claims it used")
