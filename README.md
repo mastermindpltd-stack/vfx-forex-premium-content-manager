@@ -35,6 +35,8 @@ A research-first editorial content platform for VFX FOREX. The initial release e
 - Stage 7: OpenAI Image API generation/edit support and exact-size Instagram feed/story composition committed; DR.WOLF image use is gated on an approved reference and licensed multilingual fonts.
 - Stage 8: dated ZIP packager committed with required folders, source/fact references, image QA, duplicate-topic checks, and overwrite protection.
 - Stage 9: manual-first orchestrator and JSON brief template committed; generation requires an approved DR.WOLF reference, licensed fonts and OpenAI API credentials.
+- Stage 10: responsive React dashboard committed with Overview, Research, Content Preview, History/Downloads and Automation sections.
+- Stage 11: successful manual pack generation can refresh dashboard JSON, copy feed/story previews and expose the dated ZIP download.
 - Manual research-to-copy-to-visual-to-ZIP orchestration is available. Automated research scheduling, dashboard and publishing are not implemented yet.
 - Automatic publishing remains disabled until live-source and end-to-end QA gates pass.
 
