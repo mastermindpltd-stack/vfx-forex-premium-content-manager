@@ -12,6 +12,7 @@ from .feeds import collect_configured_feeds, feed_items_to_dicts
 from .image_generation import OpenAIImageGenerator
 from .pipeline import load_content_brief, run_daily_pipeline
 from .copywriting import OpenAIContentWriter
+from .flow_import import load_content_draft, package_google_flow_export
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -74,12 +75,36 @@ def run_manual_daily(args: argparse.Namespace) -> None:
     print("Publishing is disabled; review the pack before posting.")
 
 
+def run_flow_import(args: argparse.Namespace) -> None:
+    if not args.brief or not args.draft or not args.flow_image:
+        raise ValueError("--brief, --draft and --flow-image are required with --import-flow-export")
+    brief = load_content_brief(args.brief)
+    draft = load_content_draft(args.draft, brief)
+    font_paths = {
+        "tanglish": os.getenv("FONT_TANGLISH_PATH"),
+        "english": os.getenv("FONT_ENGLISH_PATH"),
+        "hindi": os.getenv("FONT_HINDI_PATH"),
+    }
+    result = package_google_flow_export(
+        brief, draft, flow_image_path=args.flow_image,
+        output_directory=args.output_directory, font_paths=font_paths,
+        content_history_path=ROOT / "data/content_history.json",
+        topic_ledger_path=ROOT / "data/topic_ledger.json",
+        dashboard_public_directory=ROOT / "frontend/public",
+    )
+    print(f"Created {result}")
+    print("Image source: manually exported Google Flow asset")
+    print("Publishing is disabled; review the pack before posting.")
+
 if __name__ == "__main__":
     load_dotenv()
     parser = argparse.ArgumentParser(description="VFX FOREX research and content tools")
     parser.add_argument("--fetch-feeds", action="store_true", help="Fetch configured official RSS/Atom feeds")
     parser.add_argument("--feed-output", type=Path, default=ROOT / "output/research/latest_feed_items.json")
-    parser.add_argument("--run-daily", action="store_true", help="Run one manual content pack from a reviewed brief")
+    parser.add_argument("--run-daily", action="store_true", help="Legacy OpenAI-based manual generation")
+    parser.add_argument("--import-flow-export", action="store_true", help="Package a manually exported Google Flow image with reviewed copy")
+    parser.add_argument("--draft", type=Path, help="Path to reviewed content draft JSON")
+    parser.add_argument("--flow-image", type=Path, help="Path to Google Flow exported image")
     parser.add_argument("--brief", type=Path, help="Path to a human-reviewed JSON content brief")
     parser.add_argument("--approve-dr-wolf-reference", action="store_true", help="Explicitly approve the configured DR.WOLF reference for this run")
     parser.add_argument("--output-directory", type=Path, default=ROOT / "output")
@@ -90,5 +115,7 @@ if __name__ == "__main__":
         print(f"Fetched {count} unique feed entries; {failures} source errors; wrote {args.feed_output}")
     if args.run_daily:
         run_manual_daily(args)
-    if not args.fetch_feeds and not args.run_daily:
+    if args.import_flow_export:
+        run_flow_import(args)
+    if not args.fetch_feeds and not args.run_daily and not args.import_flow_export:
         print("No network requests made. Use --fetch-feeds or --run-daily explicitly.")
