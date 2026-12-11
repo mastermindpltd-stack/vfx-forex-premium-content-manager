@@ -115,6 +115,8 @@ if __name__ == "__main__":
     if args.fetch_feeds:
         count, failures = fetch_feeds(args.feed_output)
         print(f"Fetched {count} unique feed entries; {failures} source errors; wrote {args.feed_output}")
+    if args.run_auto_daily:
+        run_auto_daily()
     if args.run_daily:
         run_manual_daily(args)
     if args.import_flow_export:
