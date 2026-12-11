@@ -60,7 +60,8 @@ def test_daily_pack_creates_exact_date_named_zip(tmp_path):
         assert "01_INSTAGRAM_POST/post.png" in names
         assert "02_INSTAGRAM_STORY/story.png" in names
         assert "03_RESEARCH/verified_facts.txt" in names
-        assert "04_BRAND_ASSETS/" not in names
+        assert "01_INSTAGRAM_POST/language_variants.txt" in names
+        assert "04_BRAND_ASSETS/" in names
 
 
 def test_packaging_rejects_recent_duplicate_topic(tmp_path):
