@@ -11,6 +11,8 @@ Implemented under `backend/research/`:
 - `economic_data.py`: FRED observations, BLS time-series data (public v1 or registered v2), and generic BEA GetData queries.
 - `secondary_news.py`: Finnhub Forex/general market-news discovery and NewsAPI Everything search; keeps publisher, original article URL and publication timestamp, but does not download article bodies.
 - `copywriting.py`: research-grounded OpenAI Responses API writer; validates fact/source IDs, creates one feed/story text pack and Tanglish, English and Hindi headline/caption variants.
+- `image_generation.py`: OpenAI Image API generation and reference-image edits, with explicit approval/path gates and exact canvas validation.
+- `rendering.py`: Pillow-based exact 1080×1350 feed and 1080×1920 story rendering, crop-without-stretch, dark text-safe gradient, and multilingual font requirement.
 - `cli.py`: local registry validation by default; network access only when explicitly invoked with `--fetch-feeds`.
 
 ### Configured official feeds
@@ -37,6 +39,10 @@ Store keys only in local environment variables or GitHub Actions Secrets. `.env.
 - NewsAPI uses the `X-Api-Key` header and its `/v2/everything` endpoint. The client validates query/page size and parses the publisher's UTC `publishedAt` value.
 - Both providers are discovery layers only. Preserve the original publisher and article URL; do not treat an aggregator as an independent publisher, and do not republish article bodies. Confirm that the selected provider plan permits production use before enabling it. Finnhub plan limits and NewsAPI account terms still apply.
 
+### Visual generation and rendering
+
+The Image API uses `gpt-image-2.5-sunburst` by default. Generation masters use 16-pixel-aligned dimensions (`1088x1360` and `1088x1936`), then Pillow crops to the exact Instagram canvases. For DR.WOLF, use `edit_approved_character_reference()` only after the reference file is stored under `brand/` and explicitly approved. The renderer requires licensed Tamil/Latin and Devanagari-capable fonts for Tanglish/Hindi. Font files are not bundled yet; see `brand/fonts/README.md`.
+
 ### Copywriting
 
 Set `OPENAI_API_KEY` and optionally `OPENAI_MODEL` (default: `gpt-6.2-astra`). Build a `ContentBrief` only from verified claims with timestamped source references, or from a reviewed evergreen topic, then call `OpenAIContentWriter.generate()`. The Responses API returns JSON text which is validated before a draft is returned. This stage creates copy only; it does not create images or publish.
@@ -57,4 +63,4 @@ Publisher-name diversity is only a first-pass independence check. Distinct publi
 
 ### Not implemented yet
 
-Secondary-news discovery adapters and the OpenAI copywriter are implemented but are not wired into a scheduled content pipeline. No calendar API integration, image generation, rendering, final asset QA, ZIP packaging, dashboard, or publishing are operational. Do not schedule a production run or publish from this stage.
+Secondary-news discovery adapters and the OpenAI copywriter are implemented but are not wired into a scheduled content pipeline. No calendar API integration, end-to-end research-to-asset orchestration, ZIP packaging, dashboard, or publishing are operational. The visual modules are implemented and mock-tested, but no production images have been generated. Do not schedule a production run or publish from this stage.
