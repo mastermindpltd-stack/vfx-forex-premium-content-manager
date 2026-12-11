@@ -9,9 +9,8 @@ import hashlib
 import html
 import json
 import re
-import xml.etree.ElementTree as ET
+import defusedxml.ElementTree as ET
 from dataclasses import asdict, dataclass
-from datetime import datetime
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 from typing import Any
@@ -91,6 +90,7 @@ def parse_feed_xml(
 ) -> list[FeedItem]:
     """Parse RSS 2.0 or Atom entries. Entries without dated provenance are skipped."""
     validate_http_url(feed_url)
+    SourceTier(tier)
     root = ET.fromstring(xml_text)
     nodes = [node for node in root.iter() if _local_name(node.tag) in {"item", "entry"}]
     results: list[FeedItem] = []
@@ -164,11 +164,13 @@ def fetch_source_feed(
     own_client = client is None
     active_client = client or httpx.Client(
         timeout=httpx.Timeout(15.0, connect=5.0),
-        follow_redirects=True,
+        follow_redirects=False,
         headers={"User-Agent": USER_AGENT, "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml"},
     )
     try:
         response = active_client.get(feed_url)
+        if response.is_redirect or 300 <= response.status_code < 400:
+            raise ValueError("Feed redirects are disabled; configure the final HTTPS feed URL directly")
         response.raise_for_status()
         final_host = urlparse(str(response.url)).hostname
         if final_host not in allowed_hosts:
