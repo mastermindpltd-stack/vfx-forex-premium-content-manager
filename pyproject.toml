@@ -1,0 +1,13 @@
+[project]
+name = "vfx-forex-premium-content-manager"
+version = "0.1.0"
+description = "Research-first premium Instagram content studio for VFX FOREX"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
