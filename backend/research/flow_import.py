@@ -12,7 +12,7 @@ from pathlib import Path
 
 from .copywriting import ContentBrief, ContentDraft, validate_content_draft
 from .packaging import DailyPack, package_daily_content
-from .pipeline import record_generated_pack, sync_dashboard_snapshot
+from .pipeline import load_history_items, record_generated_pack, sync_dashboard_snapshot
 from .rendering import compose_instagram_asset
 from .topics import is_recent_duplicate
 
@@ -58,7 +58,7 @@ def package_google_flow_export(
     from datetime import datetime, time
     from zoneinfo import ZoneInfo
     pack_date = content_date or datetime.now(ZoneInfo("Asia/Kolkata")).date()
-    history = topic_history or []
+    history = (\n        list(topic_history) if topic_history is not None\n        else load_history_items(content_history_path) if content_history_path is not None\n        else []\n    )
     moment = datetime.combine(pack_date, time(23, 59), tzinfo=ZoneInfo("Asia/Kolkata"))
     if is_recent_duplicate({"topic": brief.topic}, history, now=moment, lookback_days=45):
         raise ValueError("Topic is a duplicate of content generated within the last 45 days")
