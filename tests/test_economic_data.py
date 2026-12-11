@@ -86,3 +86,12 @@ def test_bea_client_parses_data_without_inventing_release_timestamp():
 def test_bea_requires_api_key():
     with pytest.raises(RuntimeError, match="BEA_API_KEY"):
         BEAClient(None).get_data("NIPA", TableName="T10101")
+
+def test_bls_v1_enforces_ten_year_window():
+    with pytest.raises(ValueError, match="at most 10 years"):
+        BLSClient().fetch_series(["LNS14000000"], start_year=2015, end_year=2025)
+
+
+def test_bls_v2_enforces_twenty_year_window():
+    with pytest.raises(ValueError, match="at most 20 years"):
+        BLSClient("registered").fetch_series(["LNS14000000"], start_year=2005, end_year=2025)
