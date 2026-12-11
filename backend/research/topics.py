@@ -21,7 +21,8 @@ def is_recent_duplicate(
     candidate_cluster = str(candidate.get("topic_cluster") or topic_cluster(candidate_topic))
     for item in history:
         try:
-            created = parse_timestamp(str(item["published_at"]))
+            timestamp = item.get("created_at") or item.get("published_at")
+            created = parse_timestamp(str(timestamp))
         except (KeyError, TypeError, ValueError):
             continue
         if created < cutoff or created > current:
