@@ -164,8 +164,11 @@ def run_daily_pipeline(
     brand_root = Path(brand_directory).resolve()
     if not reference.is_relative_to(brand_root) or not reference.is_file():
         raise PermissionError("The approved DR.WOLF reference must be an existing file inside brand/")
-    if brief.primary_language in {"tanglish", "hindi"} and not font_paths.get(brief.primary_language):
+    font_path = font_paths.get(brief.primary_language)
+    if brief.primary_language in {"tanglish", "hindi"} and not font_path:
         raise ValueError(f"A licensed font path is required for {brief.primary_language}")
+    if font_path is not None and not Path(font_path).is_file():
+        raise FileNotFoundError(f"Configured language font not found: {font_path}")
     pack_date = content_date or datetime.now(ZoneInfo("Asia/Kolkata")).date()
     if topic_history is not None:
         history = list(topic_history)
@@ -185,7 +188,6 @@ def run_daily_pipeline(
     draft = writer.generate(brief)
     if draft.primary_language != brief.primary_language:
         raise ValueError("Copywriter changed the primary language from the approved brief")
-    font_path = font_paths.get(draft.primary_language)
     prompt = build_character_prompt(brief.topic, draft.content_angle)
     master = image_generator.edit_approved_character_reference(
         reference_path,
