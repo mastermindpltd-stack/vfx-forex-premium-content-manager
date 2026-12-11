@@ -26,7 +26,10 @@ A research-first editorial content platform for VFX FOREX. The initial release e
 8. Never commit credentials. Use GitHub Actions Secrets and local environment variables.
 
 ## Development status
-Stage 1 repository foundation. No claim is made that daily generation or publishing is operational yet.
+- Stage 1: repository foundation committed.
+- Stage 2: research provenance, timezone-aware timestamps, claim verification, duplicate-topic selection, reviewed evergreen fallback, and unit tests committed.
+- Live source adapters, AI copy/image generation, dashboard, ZIP packaging, and publishing are not implemented yet.
+- Automatic publishing remains disabled until live-source and end-to-end QA gates pass.
 
 ## Target schedule
 07:00 Asia/Kolkata (01:30 UTC). GitHub Actions cron is UTC and may require operational monitoring.
