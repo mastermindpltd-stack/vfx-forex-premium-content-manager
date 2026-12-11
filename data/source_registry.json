@@ -40,13 +40,17 @@
       "feed_url": "https://www.bls.gov/feed/bls_latest.rss",
       "feed_allowed_hosts": [
         "www.bls.gov"
-      ]
+      ],
+      "api_endpoint": "https://api.bls.gov/publicAPI/v1/timeseries/data/",
+      "optional_credential_env": "BLS_API_KEY"
     },
     {
       "id": "bea",
       "name": "US Bureau of Economic Analysis",
       "tier": "primary",
-      "url": "https://www.bea.gov/"
+      "url": "https://www.bea.gov/",
+      "api_endpoint": "https://apps.bea.gov/api/data",
+      "credential_env": "BEA_API_KEY"
     },
     {
       "id": "forexfactory",
@@ -77,6 +81,14 @@
       "name": "CNBC",
       "tier": "secondary",
       "url": "https://www.cnbc.com/"
+    },
+    {
+      "id": "fred",
+      "name": "Federal Reserve Economic Data (FRED)",
+      "tier": "primary",
+      "url": "https://fred.stlouisfed.org/",
+      "api_endpoint": "https://api.stlouisfed.org/fred/series/observations",
+      "credential_env": "FRED_API_KEY"
     }
   ]
 }
