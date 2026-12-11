@@ -34,7 +34,8 @@ A research-first editorial content platform for VFX FOREX. The initial release e
 - Stage 6: OpenAI Responses API copywriter committed; validates verified fact/source IDs and produces Tanglish, English and Hindi text variants.
 - Stage 7: OpenAI Image API generation/edit support and exact-size Instagram feed/story composition committed; DR.WOLF image use is gated on an approved reference and licensed multilingual fonts.
 - Stage 8: dated ZIP packager committed with required folders, source/fact references, image QA, duplicate-topic checks, and overwrite protection.
-- Research/news/copywriting/visual modules are not yet wired into a full daily pipeline. Dashboard and publishing are not implemented yet.
+- Stage 9: manual-first orchestrator and JSON brief template committed; generation requires an approved DR.WOLF reference, licensed fonts and OpenAI API credentials.
+- Manual research-to-copy-to-visual-to-ZIP orchestration is available. Automated research scheduling, dashboard and publishing are not implemented yet.
 - Automatic publishing remains disabled until live-source and end-to-end QA gates pass.
 
 ## Target schedule
