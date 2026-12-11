@@ -17,6 +17,7 @@ from typing import Any
 from urllib.parse import urlparse
 
 import httpx
+from defusedxml.common import DefusedXmlException
 
 from .models import SourceTier, parse_timestamp, validate_http_url
 from .normalize import normalize_topic
@@ -200,7 +201,7 @@ def collect_configured_feeds(
     for source in load_feed_sources(registry_path):
         try:
             items.extend(fetch_source_feed(source, client=client))
-        except (httpx.HTTPError, ValueError, ET.ParseError, KeyError) as exc:
+        except (httpx.HTTPError, ValueError, ET.ParseError, DefusedXmlException, KeyError) as exc:
             errors.append({"source_id": str(source.get("id", "unknown")), "error": str(exc)})
     return deduplicate_feed_items(items), errors
 
