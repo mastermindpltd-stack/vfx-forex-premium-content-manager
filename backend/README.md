@@ -14,6 +14,7 @@ Implemented under `backend/research/`:
 - `image_generation.py`: OpenAI Image API generation and reference-image edits, with explicit approval/path gates and exact canvas validation.
 - `rendering.py`: Pillow-based exact 1080×1350 feed and 1080×1920 story rendering, crop-without-stretch, dark text-safe gradient, and multilingual font requirement.
 - `packaging.py`: validates both PNG canvases, source/claim references, 45-day topic history, approved brand assets, and writes a date-based ZIP with the required directory structure.
+- `pipeline.py`: manual-first orchestration from a human-reviewed JSON brief through copy, one shared DR.WOLF master image, feed/story rendering, ZIP QA and generation-history updates.
 - `cli.py`: local registry validation by default; network access only when explicitly invoked with `--fetch-feeds`.
 
 ### Configured official feeds
@@ -52,6 +53,15 @@ Set `OPENAI_API_KEY` and optionally `OPENAI_MODEL` (default: `gpt-6.2-astra`). B
 
 Call `package_daily_content()` with the validated draft, both final PNG paths, verified facts, source references, reviewed-evergreen status and topic history. It creates `VFX_FOREX_YYYY-MM-DD.zip`, validates the archive after writing, and refuses to overwrite an existing date pack or package unapproved brand assets. It does not publish the ZIP.
 
+### Manual generation
+
+1. Copy `data/brief_template.json` to `data/daily_brief.json` and edit it. For news, add verified facts with source IDs and timestamped source references. For evergreen, keep `reviewed_evergreen: true`.
+2. Add an approved DR.WOLF reference inside `brand/` and install the licensed fonts documented in `brand/fonts/README.md`.
+3. Set the required OpenAI key/model and asset paths in the local environment.
+4. Run `python -m backend.research.cli --run-daily --brief data/daily_brief.json --approve-dr-wolf-reference`.
+
+The explicit flag is a per-run approval gate. The command creates a dated ZIP and updates local content/topic history. It does not publish to Instagram or create a scheduled run.
+
 ### Run locally
 
 ```bash
@@ -68,4 +78,4 @@ Publisher-name diversity is only a first-pass independence check. Distinct publi
 
 ### Not implemented yet
 
-Secondary-news discovery adapters and the OpenAI copywriter are implemented but are not wired into a scheduled content pipeline. No calendar API integration, end-to-end research-to-asset orchestration, dashboard, or publishing are operational. ZIP packaging is implemented but not yet connected to a daily orchestrator. The visual modules are implemented and mock-tested, but no production images have been generated. Do not schedule a production run or publish from this stage.
+Secondary-news discovery adapters and the OpenAI copywriter are implemented but are not wired into a scheduled content pipeline. No automatic research-to-content scheduling, dashboard, or publishing are operational. The manual-first orchestration and ZIP packager are implemented; production use is blocked until the approved reference, licensed fonts and API credentials are supplied. The visual modules are implemented and mock-tested, but no production images have been generated. Do not schedule a production run or publish from this stage.
