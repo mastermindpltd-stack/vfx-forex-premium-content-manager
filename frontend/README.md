@@ -28,3 +28,5 @@ The current dashboard is a read-only UI. It reads static JSON snapshots from `pu
 - Automation: schedule state and production prerequisites.
 
 The manual daily pipeline refreshes `public/data/dashboard.json` and copies ZIPs/previews into `public/downloads/` and `public/previews/`. Rebuild after each run to include the latest snapshot. The GitHub Actions workflow builds and deploys the dashboard to GitHub Pages when frontend files change. The repository Pages source must be set to GitHub Actions.
+
+GitHub Pages deployment is managed by `.github/workflows/deploy-dashboard.yml`.
