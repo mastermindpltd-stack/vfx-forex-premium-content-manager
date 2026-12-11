@@ -101,8 +101,8 @@ class ContentDraft:
 def _strip_json_fence(value: str) -> str:
     text = value.strip()
     if text.startswith("```"):
-        text = re.sub(r"^```(?:json)?s*", "", text, flags=re.IGNORECASE)
-        text = re.sub(r"s*```$", "", text)
+        text = re.sub(r"^```(?:json)?\s*", "", text, flags=re.IGNORECASE)
+        text = re.sub(r"\s*```$", "", text)
     return text.strip()
 
 
@@ -114,8 +114,7 @@ def _extract_output_text(payload: dict[str, Any]) -> str:
         for part in item.get("content", []):
             if part.get("type") == "output_text" and isinstance(part.get("text"), str):
                 chunks.append(part["text"])
-    text = "
-".join(chunks).strip()
+    text = "\n".join(chunks).strip()
     if not text:
         raise ValueError("Responses API returned no output text")
     return text
