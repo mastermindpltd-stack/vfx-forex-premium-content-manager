@@ -58,7 +58,11 @@ def package_google_flow_export(
     from datetime import datetime, time
     from zoneinfo import ZoneInfo
     pack_date = content_date or datetime.now(ZoneInfo("Asia/Kolkata")).date()
-    history = (\n        list(topic_history) if topic_history is not None\n        else load_history_items(content_history_path) if content_history_path is not None\n        else []\n    )
+    history = (
+        list(topic_history) if topic_history is not None
+        else load_history_items(content_history_path) if content_history_path is not None
+        else []
+    )
     moment = datetime.combine(pack_date, time(23, 59), tzinfo=ZoneInfo("Asia/Kolkata"))
     if is_recent_duplicate({"topic": brief.topic}, history, now=moment, lookback_days=45):
         raise ValueError("Topic is a duplicate of content generated within the last 45 days")
