@@ -89,6 +89,24 @@
       "url": "https://fred.stlouisfed.org/",
       "api_endpoint": "https://api.stlouisfed.org/fred/series/observations",
       "credential_env": "FRED_API_KEY"
+    },
+    {
+      "id": "finnhub",
+      "name": "Finnhub Market News",
+      "tier": "secondary",
+      "url": "https://finnhub.io/docs/api",
+      "api_endpoint": "https://finnhub.io/api/v1/news",
+      "credential_env": "FINNHUB_API_KEY",
+      "access_note": "Discovery metadata only; use plan-compliant access and retain original publisher URL."
+    },
+    {
+      "id": "newsapi",
+      "name": "NewsAPI",
+      "tier": "secondary",
+      "url": "https://newsapi.org/docs",
+      "api_endpoint": "https://newsapi.org/v2/everything",
+      "credential_env": "NEWS_API_KEY",
+      "access_note": "Use only an account plan permitting intended production use; metadata discovery only, no article body republishing."
     }
   ]
 }
