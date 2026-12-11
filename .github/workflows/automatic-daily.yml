@@ -1,0 +1,71 @@
+name: VFX FOREX Automatic Daily Content
+
+on:
+  schedule:
+    - cron: "30 1 * * *" # 07:00 Asia/Kolkata
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vfx-forex-daily-content
+  cancel-in-progress: false
+
+jobs:
+  generate-and-publish-pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GEMINI_TEXT_MODEL: ${{ vars.GEMINI_TEXT_MODEL || 'gemini-3.8-flash' }}
+      GEMINI_IMAGE_MODEL: ${{ vars.GEMINI_IMAGE_MODEL || 'gemini-3.1-flash-image' }}
+      DR_WOLF_REFERENCE_PATH: brand/dr_wolf_reference.jpg
+      FONT_TANGLISH_PATH: /usr/share/fonts/truetype/noto/NotoSansTamil-Regular.ttf
+      FONT_ENGLISH_PATH: /usr/share/fonts/truetype/noto/NotoSans-Regular.ttf
+      FONT_HINDI_PATH: /usr/share/fonts/truetype/noto/NotoSansDevanagari-Regular.ttf
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies and multilingual fonts
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-core
+          fc-cache -f
+      - name: Validate one-time setup
+        run: |
+          test -n "$GEMINI_API_KEY" || (echo "Missing GEMINI_API_KEY GitHub Secret" && exit 1)
+          test -s "$DR_WOLF_REFERENCE_PATH"
+          test -f "$FONT_TANGLISH_PATH"
+          test -f "$FONT_ENGLISH_PATH"
+          test -f "$FONT_HINDI_PATH"
+      - name: Run daily research, copy and image generation
+        run: python -m backend.research.cli --run-auto-daily
+      - name: Build dashboard
+        working-directory: frontend
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+      - name: Commit daily content and dashboard
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/content_history.json data/topic_ledger.json
+          git add frontend/public/data/dashboard.json frontend/public/downloads frontend/public/previews
+          git add output/research
+          git commit -m "chore: generate automated VFX FOREX daily pack $(date -u +%F)" || echo "No changes to commit."
+          git push origin HEAD:main
+      - name: Upload dated daily ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: VFX-FOREX-Daily-${{ github.run_number }}
+          path: output/VFX_FOREX_*.zip
+          if-no-files-found: error
+          retention-days: 30
