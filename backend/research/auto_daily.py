@@ -9,7 +9,8 @@ from zoneinfo import ZoneInfo
 
 from .feeds import collect_configured_feeds, feed_items_to_dicts
 from .gemini_generation import GeminiContentWriter, GeminiImageGenerator
-from .pipeline import ContentBrief, load_history_items, run_daily_pipeline
+from .copywriting import ContentBrief
+from .pipeline import load_history_items, run_daily_pipeline
 
 ROOT = Path(__file__).resolve().parents[2]
 TOPICS = [
