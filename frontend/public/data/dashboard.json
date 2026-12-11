@@ -1,0 +1,11 @@
+{
+  "generated_at": null,
+  "pipeline_status": "manual_only",
+  "schedule": {
+    "enabled": false,
+    "target": "07:00 Asia/Kolkata"
+  },
+  "latest_pack": null,
+  "research_leads": 0,
+  "history": []
+}
