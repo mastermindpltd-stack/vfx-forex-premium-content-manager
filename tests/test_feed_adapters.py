@@ -67,3 +67,59 @@ def test_feed_parser_rejects_non_http_feed_url():
     with pytest.raises(ValueError):
         parse_feed_xml("<rss/>", source_id="x", publisher="X", tier="primary",
                        feed_url="file:///etc/passwd")
+
+
+def test_source_registry_only_enables_explicit_allowlisted_feeds(tmp_path):
+    import json
+    from backend.research.feeds import load_feed_sources
+
+    registry = {
+        "sources": [
+            {"id": "good", "name": "Good", "tier": "primary",
+             "feed_enabled": True, "feed_url": "https://official.example/feed.xml",
+             "feed_allowed_hosts": ["official.example"]},
+            {"id": "off", "name": "Off", "tier": "primary",
+             "feed_enabled": False, "feed_url": "https://off.example/feed.xml",
+             "feed_allowed_hosts": ["off.example"]},
+        ]
+    }
+    path = tmp_path / "registry.json"
+    path.write_text(json.dumps(registry), encoding="utf-8")
+    assert [item["id"] for item in load_feed_sources(path)] == ["good"]
+
+
+def test_source_registry_rejects_unapproved_feed_host(tmp_path):
+    import json
+    import pytest
+    from backend.research.feeds import load_feed_sources
+
+    registry = {"sources": [{
+        "id": "bad", "name": "Bad", "tier": "primary", "feed_enabled": True,
+        "feed_url": "https://attacker.example/feed.xml",
+        "feed_allowed_hosts": ["official.example"],
+    }]}
+    path = tmp_path / "registry.json"
+    path.write_text(json.dumps(registry), encoding="utf-8")
+    with pytest.raises(ValueError):
+        load_feed_sources(path)
+
+
+def test_fetch_feed_rejects_redirects():
+    import httpx
+    import pytest
+    from backend.research.feeds import fetch_source_feed
+
+    def handler(request):
+        return httpx.Response(302, headers={"Location": "https://elsewhere.example/feed.xml"})
+
+    client = httpx.Client(transport=httpx.MockTransport(handler), follow_redirects=False)
+    source = {
+        "id": "fed", "name": "Federal Reserve", "tier": "primary",
+        "feed_url": "https://www.federalreserve.gov/feeds/press_all.xml",
+        "feed_allowed_hosts": ["www.federalreserve.gov"],
+    }
+    try:
+        with pytest.raises(ValueError, match="redirects are disabled"):
+            fetch_source_feed(source, client=client)
+    finally:
+        client.close()
