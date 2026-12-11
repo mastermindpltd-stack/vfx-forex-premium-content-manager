@@ -27,7 +27,7 @@ def test_image_api_rejects_invalid_dimensions():
 
 
 def test_generate_background_uses_images_api_and_returns_valid_png():
-    encoded = base64.b64encode(png_bytes()).decode()
+    encoded = base64.b64encode(png_bytes((1088, 1360))).decode()
 
     def handler(request):
         assert request.url.path == "/v1/images/generations"
