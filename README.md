@@ -29,7 +29,8 @@ A research-first editorial content platform for VFX FOREX. The initial release e
 - Stage 1: repository foundation committed.
 - Stage 2: research provenance, timezone-aware timestamps, claim verification, duplicate-topic selection, reviewed evergreen fallback, and unit tests committed.
 - Stage 3: official RSS/Atom ingestion for Federal Reserve, ECB and BLS; timestamped provenance, feed host allowlists, redirect rejection, bounded XML parsing, duplicate headline suppression, and adapter tests committed.
-- Secondary-news APIs, structured economic-data APIs, AI copy/image generation, dashboard, ZIP packaging, and publishing are not implemented yet.
+- Stage 4: structured FRED, BLS and BEA API clients committed with explicit API-key requirements and observation-period versus publication-time separation.
+- Secondary-news licensed APIs, AI copy/image generation, dashboard, ZIP packaging, and publishing are not implemented yet.
 - Automatic publishing remains disabled until live-source and end-to-end QA gates pass.
 
 ## Target schedule
