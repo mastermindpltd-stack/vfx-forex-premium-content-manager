@@ -35,7 +35,7 @@ def fetch_feeds(output_path: Path) -> tuple[int, int]:
         "items": feed_items_to_dicts(items),
         "source_errors": errors,
     }
-    output_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    output_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return len(items), len(errors)
 
 
