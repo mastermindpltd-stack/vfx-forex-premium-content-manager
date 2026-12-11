@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "policy": "Use official sources as authoritative for their own releases. Access third-party publishers only through permitted feeds, APIs, or licensed access.",
+  "sources": [
+    {
+      "id": "fed",
+      "name": "Federal Reserve",
+      "tier": "primary",
+      "url": "https://www.federalreserve.gov/"
+    },
+    {
+      "id": "ecb",
+      "name": "European Central Bank",
+      "tier": "primary",
+      "url": "https://www.ecb.europa.eu/"
+    },
+    {
+      "id": "boe",
+      "name": "Bank of England",
+      "tier": "primary",
+      "url": "https://www.bankofengland.co.uk/"
+    },
+    {
+      "id": "bls",
+      "name": "US Bureau of Labor Statistics",
+      "tier": "primary",
+      "url": "https://www.bls.gov/"
+    },
+    {
+      "id": "bea",
+      "name": "US Bureau of Economic Analysis",
+      "tier": "primary",
+      "url": "https://www.bea.gov/"
+    },
+    {
+      "id": "forexfactory",
+      "name": "Forex Factory",
+      "tier": "calendar",
+      "url": "https://www.forexfactory.com/calendar"
+    },
+    {
+      "id": "investing",
+      "name": "Investing.com",
+      "tier": "secondary",
+      "url": "https://www.investing.com/"
+    },
+    {
+      "id": "reuters",
+      "name": "Reuters",
+      "tier": "secondary",
+      "url": "https://www.reuters.com/"
+    },
+    {
+      "id": "bloomberg",
+      "name": "Bloomberg",
+      "tier": "secondary",
+      "url": "https://www.bloomberg.com/"
+    },
+    {
+      "id": "cnbc",
+      "name": "CNBC",
+      "tier": "secondary",
+      "url": "https://www.cnbc.com/"
+    }
+  ]
+}
