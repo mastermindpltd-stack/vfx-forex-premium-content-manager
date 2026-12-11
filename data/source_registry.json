@@ -29,11 +29,7 @@
       "name": "Bank of England",
       "tier": "primary",
       "url": "https://www.bankofengland.co.uk/",
-      "feed_enabled": true,
-      "feed_url": "https://www.bankofengland.co.uk/rss/news",
-      "feed_allowed_hosts": [
-        "www.bankofengland.co.uk"
-      ]
+      "feed_enabled": false
     },
     {
       "id": "bls",
