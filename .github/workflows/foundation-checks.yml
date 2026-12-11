@@ -33,6 +33,8 @@ jobs:
           PY
       - name: Run research engine tests
         run: python -m pytest -q
+      - name: Lint research modules and tests
+        run: python -m ruff check backend/research tests
       - name: Check installed dependency consistency
         run: python -m pip check
       - name: Validate source registry CLI without network access
