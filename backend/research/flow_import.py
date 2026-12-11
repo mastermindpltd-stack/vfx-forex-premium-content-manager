@@ -1,14 +1,13 @@
-"""Manual Google Flow export importer for VFX FOREX daily packs.
-
-Google Flow is used outside GitHub Actions. The user exports a visual and adds it
-to the repository; this module composes the approved copy, validates the images,
-and packages the daily ZIP without calling a generative AI API.
-"""
+"""Legacy manual Google Flow export importer."""
 from __future__ import annotations
 
 import json
-from datetime import date
+import tempfile
+from datetime import date, datetime, time
 from pathlib import Path
+from zoneinfo import ZoneInfo
+
+from PIL import Image
 
 from .copywriting import ContentBrief, ContentDraft, validate_content_draft
 from .packaging import DailyPack, package_daily_content
@@ -37,7 +36,7 @@ def package_google_flow_export(
     topic_ledger_path: str | Path | None = None,
     dashboard_public_directory: str | Path | None = None,
 ) -> Path:
-    """Use a human-exported Flow image plus reviewed JSON copy to build the ZIP."""
+    """Package a user-exported Flow image with validated copy."""
     brief.validate()
     source_image = Path(flow_image_path)
     if not source_image.is_file():
@@ -49,27 +48,24 @@ def package_google_flow_export(
         raise ValueError(f"A licensed font is required for {draft.primary_language}")
     if font_path is not None and not Path(font_path).is_file():
         raise FileNotFoundError(f"Configured language font not found: {font_path}")
-
-    from PIL import Image
     with Image.open(source_image) as image:
         image.verify()
     background = source_image.read_bytes()
 
-    from datetime import datetime, time
-    from zoneinfo import ZoneInfo
     pack_date = content_date or datetime.now(ZoneInfo("Asia/Kolkata")).date()
-    history = (
-        list(topic_history) if topic_history is not None
-        else load_history_items(content_history_path) if content_history_path is not None
-        else []
-    )
+    if topic_history is not None:
+        history = list(topic_history)
+    elif content_history_path is not None:
+        history = load_history_items(content_history_path)
+    else:
+        history = []
     moment = datetime.combine(pack_date, time(23, 59), tzinfo=ZoneInfo("Asia/Kolkata"))
     if is_recent_duplicate({"topic": brief.topic}, history, now=moment, lookback_days=45):
         raise ValueError("Topic is a duplicate of content generated within the last 45 days")
 
     output_root = Path(output_directory)
     output_root.mkdir(parents=True, exist_ok=True)
-    with __import__("tempfile").TemporaryDirectory(prefix="vfx-flow-", dir=output_root) as tmp:
+    with tempfile.TemporaryDirectory(prefix="vfx-flow-", dir=output_root) as tmp:
         staging = Path(tmp)
         feed_path = compose_instagram_asset(
             background, draft, staging / "post.png", asset_type="feed", font_path=font_path
@@ -84,7 +80,7 @@ def package_google_flow_export(
             sources=brief.source_references,
             verified_facts=brief.verified_facts,
             daily_research=(
-                f"Topic: {brief.topic}\\nGoogle Flow image export: {source_image.name}\\n"
+                f"Topic: {brief.topic}\nGoogle Flow image export: {source_image.name}\n"
                 f"Content angle: {draft.content_angle}"
             ),
             reviewed_evergreen=brief.reviewed_evergreen,
@@ -92,14 +88,13 @@ def package_google_flow_export(
         )
         result = package_daily_content(pack, output_root, topic_history=history)
         if dashboard_public_directory is not None:
-            created_at = datetime.now(ZoneInfo("Asia/Kolkata")).isoformat()
             sync_dashboard_snapshot(
                 public_directory=dashboard_public_directory,
                 package=result,
                 feed_image_path=feed_path,
                 story_image_path=story_path,
                 topic=brief.topic,
-                created_at=created_at,
+                created_at=datetime.now(ZoneInfo("Asia/Kolkata")).isoformat(),
                 primary_language=draft.primary_language,
                 content_date=pack_date,
             )
