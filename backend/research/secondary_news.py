@@ -88,7 +88,7 @@ class FinnhubNewsClient:
             headers={"X-Finnhub-Token": self.api_key, "Accept": "application/json"},
         )
         try:
-            response = client.get(FINNHUB_NEWS_URL, params=params)
+            response = client.get(FINNHUB_NEWS_URL, params=params, headers={"X-Finnhub-Token": self.api_key, "Accept": "application/json"})
             payload = _checked_json(response)
         finally:
             if own:
@@ -147,7 +147,7 @@ class NewsApiClient:
             headers={"X-Api-Key": self.api_key, "Accept": "application/json"},
         )
         try:
-            response = client.get(NEWSAPI_EVERYTHING_URL, params=params)
+            response = client.get(NEWSAPI_EVERYTHING_URL, params=params, headers={"X-Api-Key": self.api_key, "Accept": "application/json"})
             payload = _checked_json(response)
         finally:
             if own:
