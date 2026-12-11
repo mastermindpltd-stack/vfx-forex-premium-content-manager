@@ -230,7 +230,7 @@ function App() {
                     <div className="empty-state">
                       <div className="empty-icon">＋</div>
                       <strong>No daily content yet</strong>
-                      <p>Complete the approved reference and font setup, then run a reviewed brief.</p>
+                      <p>Export a reviewed Google Flow visual, then run the approved brief and copy through the manual packager.</p>
                       <button className="quiet-button" onClick={() => setPage("automation")} type="button">
                         View generation requirements
                       </button>
@@ -241,7 +241,7 @@ function App() {
                   <div className="panel-heading"><div><div className="eyebrow">SYSTEM HEALTH</div><h3>Production gates</h3></div></div>
                   <div className="gate-row"><span>Research verification</span><StatusPill>Implemented</StatusPill></div>
                   <div className="gate-row"><span>Copy and language variants</span><StatusPill>Implemented</StatusPill></div>
-                  <div className="gate-row"><span>Visual generation</span><StatusPill muted>Needs approved assets</StatusPill></div>
+                  <div className="gate-row"><span>Google Flow visual import</span><StatusPill muted>Awaiting first export</StatusPill></div>
                   <div className="gate-row"><span>ZIP and QA</span><StatusPill>Implemented</StatusPill></div>
                   <div className="gate-row"><span>Auto publishing</span><StatusPill muted>Disabled</StatusPill></div>
                 </article>
@@ -315,7 +315,7 @@ function App() {
                 <ul className="check-list">
                   <li>Approved DR.WOLF reference stored in <code>brand/</code></li>
                   <li>Licensed Tamil, English and Hindi fonts installed</li>
-                  <li>OpenAI, FRED, BEA and news API credentials configured as secrets</li>
+                  <li>Required research API credentials configured as GitHub Secrets (where applicable)</li>
                   <li>Live source checks and first daily pack reviewed</li>
                   <li>ZIP archive and history persistence verified</li>
                 </ul>
