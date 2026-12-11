@@ -4,49 +4,49 @@
       "id": "fed",
       "name": "Federal Reserve",
       "type": "Official RSS",
-      "status": "adapter_ready",
+      "status": "feed_ready",
       "note": "Press releases feed; primary evidence for Fed announcements."
     },
     {
       "id": "ecb",
       "name": "European Central Bank",
       "type": "Official RSS",
-      "status": "adapter_ready",
+      "status": "feed_ready",
       "note": "Press releases and speeches feed."
     },
     {
       "id": "bls",
       "name": "US Bureau of Labor Statistics",
       "type": "Official RSS + API",
-      "status": "adapter_ready",
+      "status": "feed_ready",
       "note": "Latest release feed and structured series API."
     },
     {
       "id": "fred",
       "name": "FRED",
       "type": "Official data API",
-      "status": "adapter_ready",
+      "status": "credentials_required",
       "note": "Requires FRED_API_KEY for structured series observations."
     },
     {
       "id": "bea",
       "name": "Bureau of Economic Analysis",
       "type": "Official data API",
-      "status": "adapter_ready",
+      "status": "credentials_required",
       "note": "Requires BEA_API_KEY for structured economic data."
     },
     {
       "id": "finnhub",
       "name": "Finnhub",
       "type": "Secondary news API",
-      "status": "adapter_ready",
+      "status": "credentials_required",
       "note": "Requires FINNHUB_API_KEY and plan-compliant use."
     },
     {
       "id": "newsapi",
       "name": "NewsAPI",
       "type": "Secondary news API",
-      "status": "adapter_ready",
+      "status": "credentials_required",
       "note": "Requires NEWS_API_KEY and a plan permitting production use."
     }
   ]
