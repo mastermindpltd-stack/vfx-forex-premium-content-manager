@@ -98,7 +98,10 @@ class FinnhubNewsClient:
         leads: list[NewsLead] = []
         for item in payload:
             try:
-                timestamp = datetime.fromtimestamp(int(item["datetime"]), tz=UTC)
+                raw_timestamp = int(item["datetime"])
+                if raw_timestamp <= 0:
+                    continue
+                timestamp = datetime.fromtimestamp(raw_timestamp, tz=UTC)
                 leads.append(_make_lead(
                     provider="finnhub",
                     publisher=str(item.get("source", "")),
@@ -149,6 +152,8 @@ class NewsApiClient:
         finally:
             if own:
                 client.close()
+        if not isinstance(payload, dict):
+            raise ValueError("NewsAPI response must be a JSON object")
         if payload.get("status") != "ok":
             raise ValueError(f"NewsAPI request failed: {payload.get('message', payload.get('code'))}")
         articles = payload.get("articles")
