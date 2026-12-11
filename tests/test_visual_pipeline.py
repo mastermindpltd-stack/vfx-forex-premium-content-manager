@@ -83,3 +83,88 @@ def test_validate_asset_rejects_wrong_dimensions(tmp_path):
     path.write_bytes(png_bytes())
     with pytest.raises(ValueError, match="dimensions"):
         validate_instagram_asset(path, asset_type="feed")
+
+def test_approved_character_edit_uses_reference_and_validates_output(tmp_path):
+    brand = tmp_path / "brand"
+    brand.mkdir()
+    reference = brand / "dr_wolf.png"
+    reference.write_bytes(png_bytes())
+    encoded = base64.b64encode(png_bytes((1088, 1936))).decode()
+
+    def handler(request):
+        assert request.url.path == "/v1/images/edits"
+        assert request.headers["Authorization"] == "Bearer secret"
+        assert b"dr_wolf.png" in request.content
+        return httpx.Response(200, json={"data": [{"b64_json": encoded}]})
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    try:
+        result = OpenAIImageGenerator("secret", client=client).edit_approved_character_reference(
+            reference,
+            "Preserve the exact face. Change the outfit to a black luxury hoodie.",
+            brand_directory=brand,
+            reference_approved=True,
+            size="1088x1936",
+        )
+        assert result.size == "1088x1936"
+    finally:
+        client.close()
+
+
+def test_compose_feed_asset_creates_exact_platform_dimensions(tmp_path):
+    from backend.research.copywriting import ContentDraft
+    from backend.research.rendering import compose_instagram_asset
+
+    draft = ContentDraft(
+        topic="Forex education",
+        primary_language="english",
+        content_angle="Risk education",
+        feed_headline="Risk comes before reward",
+        feed_subheadline="Understand the size of each position",
+        feed_points=("Know your stop distance",),
+        feed_takeaway="Plan the loss before entering a trade",
+        interpretation_label="",
+        story_headline="Risk first",
+        story_support="Plan each trade",
+        story_takeaway="Protect capital",
+        story_cta="Follow VFX FOREX",
+        caption="Educational content only.",
+        hashtags=("#VFXForex", "#ForexEducation", "#Risk", "#Trading", "#Markets"),
+        pinned_comment="What do you measure first?",
+        poll_question="What comes first?",
+        poll_options=("Risk", "Reward"),
+        source_ids_used=(),
+        claim_ids_used=(),
+        language_variants={
+            "tanglish": {"feed_headline": "Risk first", "story_headline": "Risk", "caption": "Risk first"},
+            "english": {"feed_headline": "Risk first", "story_headline": "Risk", "caption": "Risk first"},
+            "hindi": {"feed_headline": "जोखिम पहले", "story_headline": "जोखिम", "caption": "जोखिम पहले"},
+        },
+    )
+    output = tmp_path / "post.png"
+    compose_instagram_asset(png_bytes((1088, 1360)), draft, output,
+                            asset_type="feed", font_path=None)
+    assert validate_instagram_asset(output, asset_type="feed") == FEED_SIZE
+
+
+def test_non_english_render_requires_a_script_capable_font():
+    from backend.research.copywriting import ContentDraft
+    from backend.research.rendering import compose_instagram_asset
+
+    draft = ContentDraft(
+        topic="Forex education", primary_language="hindi", content_angle="Education",
+        feed_headline="शीर्षक", feed_subheadline="उपशीर्षक", feed_points=("बिंदु",),
+        feed_takeaway="सीख", interpretation_label="", story_headline="शीर्षक",
+        story_support="समर्थन", story_takeaway="सीख", story_cta="फॉलो करें",
+        caption="कैप्शन", hashtags=("#Forex", "#Markets", "#VFX", "#Trading", "#Learn"),
+        pinned_comment="प्रश्न", poll_question="सवाल", poll_options=("हाँ", "नहीं"),
+        source_ids_used=(), claim_ids_used=(),
+        language_variants={
+            "tanglish": {"feed_headline": "x", "story_headline": "x", "caption": "x"},
+            "english": {"feed_headline": "x", "story_headline": "x", "caption": "x"},
+            "hindi": {"feed_headline": "x", "story_headline": "x", "caption": "x"},
+        },
+    )
+    with pytest.raises(ValueError, match="font is required"):
+        compose_instagram_asset(png_bytes((1088, 1360)), draft, "unused.png",
+                                asset_type="feed", font_path=None)
