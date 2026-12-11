@@ -11,6 +11,7 @@ import json
 import re
 import defusedxml.ElementTree as ET
 from dataclasses import asdict, dataclass
+from datetime import datetime
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 from typing import Any
