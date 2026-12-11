@@ -60,7 +60,7 @@ Call `package_daily_content()` with the validated draft, both final PNG paths, v
 3. Set the required OpenAI key/model and asset paths in the local environment.
 4. Run `python -m backend.research.cli --run-daily --brief data/daily_brief.json --approve-dr-wolf-reference`.
 
-The explicit flag is a per-run approval gate. The command creates a dated ZIP, copies the ZIP and preview PNGs into `frontend/public/`, updates the dashboard snapshot and records local content/topic history. Rebuild the frontend with `cd frontend && npm run build` to include the refreshed dashboard data. It does not publish to Instagram or create a scheduled run.
+The explicit flag is a per-run approval gate. The command creates a dated ZIP, copies the ZIP and preview PNGs into `frontend/public/`, updates the dashboard snapshot and records local content/topic history. Rebuild the frontend with `cd frontend && npm run build` to include the refreshed dashboard data. The `Manual VFX FOREX Daily Content` GitHub Actions workflow offers the same operation with a required per-run reference approval input, repository secrets/variables and an uploaded ZIP artifact. It does not publish to Instagram or run on a schedule.
 
 ### Run locally
 
