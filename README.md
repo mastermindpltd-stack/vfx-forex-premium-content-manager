@@ -32,7 +32,8 @@ A research-first editorial content platform for VFX FOREX. The initial release e
 - Stage 4: structured FRED, BLS and BEA API clients committed with explicit API-key requirements and observation-period versus publication-time separation.
 - Stage 5: Finnhub and NewsAPI discovery clients committed; publisher, original article URL and publication timestamps are retained without downloading article bodies.
 - Stage 6: OpenAI Responses API copywriter committed; validates verified fact/source IDs and produces Tanglish, English and Hindi text variants.
-- Research/news adapters and copywriter are not yet wired into scheduled collection. Image generation, dashboard, ZIP packaging, and publishing are not implemented yet.
+- Stage 7: OpenAI Image API generation/edit support and exact-size Instagram feed/story composition committed; DR.WOLF image use is gated on an approved reference and licensed multilingual fonts.
+- Research/news/copywriting/visual modules are not yet wired into a full daily pipeline. ZIP packaging, dashboard, and publishing are not implemented yet.
 - Automatic publishing remains disabled until live-source and end-to-end QA gates pass.
 
 ## Target schedule
