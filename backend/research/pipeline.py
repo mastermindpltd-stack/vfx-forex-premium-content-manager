@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import tempfile
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time
@@ -139,6 +140,65 @@ def build_character_prompt(topic: str, content_angle: str) -> str:
     )
 
 
+
+def sync_dashboard_snapshot(
+    *,
+    public_directory: str | Path,
+    package: PackageResult,
+    feed_image_path: Path,
+    story_image_path: Path,
+    topic: str,
+    created_at: str,
+    primary_language: str,
+    content_date: date,
+) -> None:
+    """Copy the validated pack and previews into the static dashboard's public tree."""
+    public_root = Path(public_directory)
+    download_dir = public_root / "downloads"
+    preview_dir = public_root / "previews" / content_date.isoformat()
+    download_dir.mkdir(parents=True, exist_ok=True)
+    preview_dir.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(package.zip_path, download_dir / package.filename)
+    shutil.copy2(feed_image_path, preview_dir / "post.png")
+    shutil.copy2(story_image_path, preview_dir / "story.png")
+
+    dashboard_path = public_root / "data" / "dashboard.json"
+    dashboard = json.loads(dashboard_path.read_text(encoding="utf-8")) if dashboard_path.exists() else {
+        "pipeline_status": "manual_only",
+        "schedule": {"enabled": False, "target": "07:00 Asia/Kolkata"},
+        "research_leads": 0,
+        "history": [],
+    }
+    latest = {
+        "topic": topic,
+        "created_at": created_at,
+        "zip_filename": package.filename,
+        "zip_url": f"./downloads/{package.filename}",
+        "feed_preview": f"./previews/{content_date.isoformat()}/post.png",
+        "story_preview": f"./previews/{content_date.isoformat()}/story.png",
+        "language": primary_language,
+    }
+    history = dashboard.get("history", [])
+    if not isinstance(history, list):
+        history = []
+    history = [item for item in history if item.get("zip_filename") != package.filename]
+    history.insert(0, {
+        "topic": topic,
+        "created_at": created_at,
+        "zip_filename": package.filename,
+        "primary_language": primary_language,
+        "status": "generated",
+    })
+    dashboard.update({
+        "generated_at": created_at,
+        "pipeline_status": "manual_only",
+        "schedule": {"enabled": False, "target": "07:00 Asia/Kolkata"},
+        "latest_pack": latest,
+        "history": history[:100],
+    })
+    _atomic_json_write(dashboard_path, dashboard)
+
+
 def run_daily_pipeline(
     brief: ContentBrief,
     *,
@@ -155,6 +215,7 @@ def run_daily_pipeline(
     topic_ledger_path: str | Path | None = None,
     approved_brand_assets: tuple[Path, ...] = (),
     brand_assets_approved: bool = False,
+    dashboard_public_directory: str | Path | None = None,
 ) -> PipelineResult:
     """Generate one linked feed/story pair and a validated ZIP from a safe brief."""
     brief.validate()
@@ -198,6 +259,10 @@ def run_daily_pipeline(
         quality="high",
     )
 
+    local_now = datetime.now(ZoneInfo("Asia/Kolkata"))
+    if content_date is not None and content_date != local_now.date():
+        local_now = datetime.combine(content_date, time(7, 0), tzinfo=ZoneInfo("Asia/Kolkata"))
+    created_at = local_now.astimezone(UTC).isoformat().replace("+00:00", "Z")
     with tempfile.TemporaryDirectory(prefix="vfx-daily-", dir=output_root) as temp_dir:
         staging = Path(temp_dir)
         feed_path = staging / "post.png"
@@ -227,11 +292,17 @@ def run_daily_pipeline(
             content_date=pack_date,
         )
         package = package_daily_content(daily_pack, output_root, topic_history=history)
-
-    local_now = datetime.now(ZoneInfo("Asia/Kolkata"))
-    if content_date is not None and content_date != local_now.date():
-        local_now = datetime.combine(content_date, time(7, 0), tzinfo=ZoneInfo("Asia/Kolkata"))
-    created_at = local_now.astimezone(UTC).isoformat().replace("+00:00", "Z")
+        if dashboard_public_directory is not None:
+            sync_dashboard_snapshot(
+                public_directory=dashboard_public_directory,
+                package=package,
+                feed_image_path=feed_path,
+                story_image_path=story_path,
+                topic=brief.topic,
+                created_at=created_at,
+                primary_language=draft.primary_language,
+                content_date=pack_date,
+            )
     if content_history_path is not None and topic_ledger_path is not None:
         record_generated_pack(
             content_history_path=content_history_path,
