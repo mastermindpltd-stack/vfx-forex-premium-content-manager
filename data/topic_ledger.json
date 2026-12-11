@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "items": [],
+  "policy": {
+    "deduplicateBy": [
+      "normalized_topic",
+      "topic_cluster"
+    ],
+    "lookback_days": 45,
+    "evergreen_fallback_required": true
+  }
+}
