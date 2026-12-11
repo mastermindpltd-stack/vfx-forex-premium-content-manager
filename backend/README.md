@@ -1,13 +1,14 @@
 # Backend
 
-## Research engine (Stages 2–3)
+## Research engine (Stages 2–4)
 
 Implemented under `backend/research/`:
 
 - `models.py`: evidence, research claims, verification result, source tiers, timezone-aware timestamps and HTTP(S) URL validation.
 - `verify_claim()`: accepts an explicitly designated authoritative source for the claim, or corroboration from multiple distinct publisher names.
 - `normalize.py` and `topics.py`: topic normalization, 45-day duplicate lookback, verified-news selection and reviewed evergreen fallback.
-- `feeds.py`: RSS 2.0 and Atom parsing, publication timestamp extraction, URL provenance, feed-host allowlists, bounded response size, redirect rejection, and duplicate-headline suppression.
+- `feeds.py`: RSS 2.0 and Atom parsing, publication timestamp extraction, feed-host allowlists, redirect rejection, bounded streaming, hardened XML parsing and duplicate-headline suppression.
+- `economic_data.py`: FRED observations, BLS time-series data (public v1 or registered v2), and generic BEA GetData queries.
 - `cli.py`: local registry validation by default; network access only when explicitly invoked with `--fetch-feeds`.
 
 ### Configured official feeds
@@ -16,7 +17,17 @@ Implemented under `backend/research/`:
 - ECB press releases and speeches: `https://www.ecb.europa.eu/rss/press.html`
 - BLS latest releases: `https://www.bls.gov/feed/bls_latest.rss`
 
-Each feed is HTTPS-only and restricted to its configured host. Bank of England remains in the source directory but its feed is disabled until its official endpoint is verified. Reuters, Bloomberg, CNBC, Investing.com and Forex Factory are directory entries only; no unauthorized scraping or unapproved feed access is performed.
+Bank of England remains listed but its feed is disabled until its exact official endpoint is confirmed. Reuters, Bloomberg, CNBC, Investing.com and Forex Factory are directory entries only; no unauthorized scraping or unapproved feed access is performed.
+
+### Structured economic data adapters
+
+- FRED: `FREDClient.fetch_observations(series_id, ...)`; requires `FRED_API_KEY`.
+- BLS: `BLSClient.fetch_series(series_ids, start_year=..., end_year=...)`; uses public v1 when no key is configured, registered v2 when `BLS_API_KEY` is supplied.
+- BEA: `BEAClient.get_data(dataset_name, ...)`; requires `BEA_API_KEY`.
+
+Store keys only in local environment variables or GitHub Actions Secrets. `.env.example` contains empty placeholders. Never commit real credentials.
+
+**Critical timestamp rule:** FRED observation dates, BLS year/period values and BEA TimePeriod fields describe the period measured, not the release/publication timestamp. API retrieval time is recorded separately. A release timestamp must come from an official release feed or a separately verified release calendar; this code does not invent one.
 
 ### Run locally
 
@@ -26,12 +37,12 @@ python -m backend.research.cli
 python -m backend.research.cli --fetch-feeds
 ```
 
-The fetch command writes a local JSON snapshot to `output/research/latest_feed_items.json` by default. It does not create claims, verify market interpretations, generate posts, or publish content.
+The fetch command writes a local JSON snapshot to `output/research/latest_feed_items.json` by default. Economic-data clients are callable from Python but are not yet wired into a scheduled pipeline.
 
 ### Verification caveats
 
-Publisher-name diversity is only a first-pass independence check. Distinct publisher names do not prove independent reporting; syndicated copies and shared underlying releases need a later source-lineage check. A feed item is a research lead, not a verified financial claim. Primary-source authority must be explicitly scoped to the subject of each claim.
+Publisher-name diversity is only a first-pass independence check. Distinct publisher names do not prove independent reporting; syndicated copies and shared underlying releases need a source-lineage check. A feed item or API observation is a research lead, not a verified financial claim. Primary-source authority must be explicitly scoped to the subject of each claim.
 
 ### Not implemented yet
 
-No FRED/BLS/BEA structured economic-data API adapters, Forex calendar integration, secondary-news licensed API adapters, AI copy generation, image generation, rendering, final asset QA, ZIP packaging, dashboard, or publishing are operational. Do not schedule a production run or publish from this stage.
+No secondary-news licensed API adapters, calendar API integration, AI copy generation, image generation, rendering, final asset QA, ZIP packaging, dashboard, or publishing are operational. Do not schedule a production run or publish from this stage.
