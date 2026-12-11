@@ -1,30 +1,50 @@
 {
-  "version": 1,
-  "policy": "Use official sources as authoritative for their own releases. Access third-party publishers only through permitted feeds, APIs, or licensed access.",
+  "version": 2,
+  "policy": "Fetch only explicitly configured HTTPS RSS/Atom feeds using the allowlisted publisher host. Use official sources as authoritative for their own releases. Third-party publishers must be accessed only through permitted feeds, APIs, or licensed access. Missing publication timestamps are not inferred.",
   "sources": [
     {
       "id": "fed",
       "name": "Federal Reserve",
       "tier": "primary",
-      "url": "https://www.federalreserve.gov/"
+      "url": "https://www.federalreserve.gov/",
+      "feed_enabled": true,
+      "feed_url": "https://www.federalreserve.gov/feeds/press_all.xml",
+      "feed_allowed_hosts": [
+        "www.federalreserve.gov"
+      ]
     },
     {
       "id": "ecb",
       "name": "European Central Bank",
       "tier": "primary",
-      "url": "https://www.ecb.europa.eu/"
+      "url": "https://www.ecb.europa.eu/",
+      "feed_enabled": true,
+      "feed_url": "https://www.ecb.europa.eu/rss/press.html",
+      "feed_allowed_hosts": [
+        "www.ecb.europa.eu"
+      ]
     },
     {
       "id": "boe",
       "name": "Bank of England",
       "tier": "primary",
-      "url": "https://www.bankofengland.co.uk/"
+      "url": "https://www.bankofengland.co.uk/",
+      "feed_enabled": true,
+      "feed_url": "https://www.bankofengland.co.uk/rss/news",
+      "feed_allowed_hosts": [
+        "www.bankofengland.co.uk"
+      ]
     },
     {
       "id": "bls",
       "name": "US Bureau of Labor Statistics",
       "tier": "primary",
-      "url": "https://www.bls.gov/"
+      "url": "https://www.bls.gov/",
+      "feed_enabled": true,
+      "feed_url": "https://www.bls.gov/feed/bls_latest.rss",
+      "feed_allowed_hosts": [
+        "www.bls.gov"
+      ]
     },
     {
       "id": "bea",
