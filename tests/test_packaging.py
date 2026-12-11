@@ -1,11 +1,10 @@
 import zipfile
 from datetime import date
-from pathlib import Path
 
 import pytest
 from PIL import Image
 
-from backend.research.copywriting import ContentDraft, SourceReference, VerifiedFact
+from backend.research.copywriting import ContentDraft, VerifiedFact
 from backend.research.packaging import DailyPack, package_daily_content
 
 
