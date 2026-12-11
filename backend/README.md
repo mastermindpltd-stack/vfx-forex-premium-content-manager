@@ -9,6 +9,7 @@ Implemented under `backend/research/`:
 - `normalize.py` and `topics.py`: topic normalization, 45-day duplicate lookback, verified-news selection and reviewed evergreen fallback.
 - `feeds.py`: RSS 2.0 and Atom parsing, publication timestamp extraction, feed-host allowlists, redirect rejection, bounded streaming, hardened XML parsing and duplicate-headline suppression.
 - `economic_data.py`: FRED observations, BLS time-series data (public v1 or registered v2), and generic BEA GetData queries.
+- `secondary_news.py`: Finnhub Forex/general market-news discovery and NewsAPI Everything search; keeps publisher, original article URL and publication timestamp, but does not download article bodies.
 - `cli.py`: local registry validation by default; network access only when explicitly invoked with `--fetch-feeds`.
 
 ### Configured official feeds
@@ -29,6 +30,12 @@ Store keys only in local environment variables or GitHub Actions Secrets. `.env.
 
 **Critical timestamp rule:** FRED observation dates, BLS year/period values and BEA TimePeriod fields describe the period measured, not the release/publication timestamp. API retrieval time is recorded separately. A release timestamp must come from an official release feed or a separately verified release calendar; this code does not invent one.
 
+### Secondary news access
+
+- Finnhub uses the `X-Finnhub-Token` header and its `/api/v1/news` endpoint. The client validates the market-news category and converts the provider Unix timestamp to UTC.
+- NewsAPI uses the `X-Api-Key` header and its `/v2/everything` endpoint. The client validates query/page size and parses the publisher's UTC `publishedAt` value.
+- Both providers are discovery layers only. Preserve the original publisher and article URL; do not treat an aggregator as an independent publisher, and do not republish article bodies. Confirm that the selected provider plan permits production use before enabling it. Finnhub plan limits and NewsAPI account terms still apply.
+
 ### Run locally
 
 ```bash
@@ -45,4 +52,4 @@ Publisher-name diversity is only a first-pass independence check. Distinct publi
 
 ### Not implemented yet
 
-No secondary-news licensed API adapters, calendar API integration, AI copy generation, image generation, rendering, final asset QA, ZIP packaging, dashboard, or publishing are operational. Do not schedule a production run or publish from this stage.
+Secondary-news discovery adapters are implemented but are not wired into a scheduled collection pipeline. No calendar API integration, AI copy generation, image generation, rendering, final asset QA, ZIP packaging, dashboard, or publishing are operational. Do not schedule a production run or publish from this stage.
