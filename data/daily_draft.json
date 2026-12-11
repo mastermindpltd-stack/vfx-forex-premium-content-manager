@@ -1,0 +1,40 @@
+{
+  "content_angle": "Explain the relationship between stop-loss distance and position size using a simple educational example.",
+  "feed_headline": "STOP-LOSS DISTANCE",
+  "feed_subheadline": "Risk amount and position size are connected.",
+  "feed_points": [
+    "Choose the maximum amount you are prepared to risk first.",
+    "A wider stop generally means a smaller position for the same risk amount.",
+    "A tighter stop does not remove market risk or guarantee a better trade."
+  ],
+  "feed_takeaway": "Position size should be calculated from the planned risk and stop distance — not chosen randomly.",
+  "interpretation_label": "Educational concept",
+  "story_headline": "Same risk. Different stop distance.",
+  "story_support": "Stop distance changes the position size calculation.",
+  "story_takeaway": "Wider stop = smaller position, when planned risk stays constant.",
+  "story_cta": "Save this risk-management concept.",
+  "caption": "Stop-loss distance and position size work together. If the planned risk amount stays the same, a wider stop generally requires a smaller position. Always account for the instrument, contract size, account currency and execution costs. Educational content only.",
+  "hashtags": ["#ForexEducation", "#RiskManagement", "#PositionSizing", "#StopLoss", "#VFXForex", "#ForexTrading"],
+  "pinned_comment": "Do you calculate position size before or after placing your stop-loss?",
+  "poll_question": "What should determine position size?",
+  "poll_options": ["Planned risk + stop distance", "A fixed lot every time"],
+  "source_ids_used": [],
+  "claim_ids_used": [],
+  "language_variants": {
+    "tanglish": {
+      "feed_headline": "STOP-LOSS DISTANCE",
+      "story_headline": "Same risk. Different stop distance.",
+      "caption": "Stop-loss distance and position size rendu connected. Risk amount same-ah irundha, wider stop-ku generally smaller position size thevai. Instrument value, contract size, account currency, execution costs ellam consider pannunga. Educational content only."
+    },
+    "english": {
+      "feed_headline": "STOP-LOSS DISTANCE",
+      "story_headline": "Same risk. Different stop distance.",
+      "caption": "Stop-loss distance and position size are connected. With the same planned risk amount, a wider stop generally requires a smaller position. Consider contract specifications, account currency and execution costs. Educational content only."
+    },
+    "hindi": {
+      "feed_headline": "स्टॉप-लॉस दूरी",
+      "story_headline": "जोखिम समान, स्टॉप दूरी अलग।",
+      "caption": "स्टॉप-लॉस की दूरी और पोज़िशन साइज़ आपस में जुड़े हैं। समान नियोजित जोखिम राशि पर, बड़ा स्टॉप सामान्यतः छोटी पोज़िशन मांगता है। कॉन्ट्रैक्ट साइज़, अकाउंट करेंसी और लागत को भी ध्यान में रखें। यह केवल शैक्षिक सामग्री है।"
+    }
+  }
+}
