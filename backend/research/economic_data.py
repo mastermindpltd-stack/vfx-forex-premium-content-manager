@@ -108,6 +108,9 @@ class BLSClient:
         if start_year > end_year:
             raise ValueError("start_year must not exceed end_year")
         version = "v2" if self.registration_key else "v1"
+        max_years = 20 if version == "v2" else 10
+        if end_year - start_year + 1 > max_years:
+            raise ValueError(f"BLS {version} supports at most {max_years} years per request")
         endpoint = f"{BLS_BASE}/{version}/timeseries/data/"
         body: dict[str, Any] = {
             "seriesid": series_ids,
