@@ -78,3 +78,9 @@ def test_selector_skips_unverified_and_uses_reviewed_evergreen_fallback():
 
 def test_selector_returns_none_when_no_safe_topic_exists():
     assert choose_topic([], [], [], now=NOW) is None
+
+
+def test_recent_duplicate_accepts_generated_created_at_timestamp():
+    history = [{"topic": "Generated content topic", "created_at": "2026-12-01T10:00:00Z"}]
+    candidate = {"topic": "Generated content topic"}
+    assert is_recent_duplicate(candidate, history, now=NOW)
