@@ -101,7 +101,7 @@ function App() {
   }, []);
 
   const readySources = useMemo(
-    () => sources.filter((source) => source.status === "adapter_ready").length,
+    () => sources.filter((source) => source.status === "feed_ready").length,
     [sources],
   );
 
@@ -203,9 +203,9 @@ function App() {
                   <div className="metric-note">Unverified leads are not publishable</div>
                 </article>
                 <article className="metric-card">
-                  <div className="metric-label">SOURCE ADAPTERS</div>
+                  <div className="metric-label">FEED ADAPTERS</div>
                   <div className="metric-value">{readySources}<span className="metric-total">/{sources.length}</span></div>
-                  <div className="metric-note">Configured adapters and API clients</div>
+                  <div className="metric-note">Official feeds ready; API credentials still required</div>
                 </article>
                 <article className="metric-card">
                   <div className="metric-label">AUTOMATION</div>
@@ -259,7 +259,7 @@ function App() {
                     <div className="source-icon">{source.name.slice(0, 1)}</div>
                     <div className="source-main"><strong>{source.name}</strong><small>{source.type}</small></div>
                     <div className="source-note">{source.note}</div>
-                    <StatusPill muted={source.status !== "adapter_ready"}>{source.status.replaceAll("_", " ")}</StatusPill>
+                    <StatusPill muted={source.status !== "feed_ready"}>{source.status.replaceAll("_", " ")}</StatusPill>
                   </div>
                 ))}
                 {!sources.length && <div className="empty-state"><strong>No source snapshot</strong><p>Source registry data will appear here when the dashboard data is refreshed.</p></div>}
