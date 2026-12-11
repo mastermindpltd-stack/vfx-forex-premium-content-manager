@@ -83,17 +83,18 @@ def compose_instagram_asset(
 ) -> Path:
     """Overlay editorial typography onto an AI-generated background."""
     target = FEED_SIZE if asset_type == "feed" else STORY_SIZE
+    if draft.primary_language in {"tanglish", "hindi"} and font_path is None:
+        raise ValueError("A Tamil-capable or Devanagari-capable brand font is required for this language")
     image = crop_to_size(background_bytes, target).convert("RGBA")
     width, height = target
 
     # Dark lower gradient protects text contrast while retaining the generated scene.
-    overlay = Image.new("RGBA", target, (0, 0, 0, 0))
-    pixels = overlay.load()
+    overlay_strip = Image.new("RGBA", (1, height), (0, 0, 0, 0))
     start_y = int(height * (0.28 if asset_type == "feed" else 0.30))
     for y in range(start_y, height):
         alpha = int(35 + 175 * ((y - start_y) / max(1, height - start_y)))
-        for x in range(width):
-            pixels[x, y] = (9, 10, 12, alpha)
+        overlay_strip.putpixel((0, y), (9, 10, 12, alpha))
+    overlay = overlay_strip.resize(target, Image.Resampling.NEAREST)
     image = Image.alpha_composite(image, overlay)
     draw = ImageDraw.Draw(image)
 
@@ -130,6 +131,9 @@ def compose_instagram_asset(
             y = _draw_wrapped(draw, f"• {option}", (margin, y), small, width - 2 * margin, IVORY, 10)
         y += round(48 * scale)
         _draw_wrapped(draw, draft.story_cta, (margin, y), medium, width - 2 * margin, GOLD)
+
+    if y > height - round(150 * scale):
+        raise ValueError("Generated text exceeds the safe layout area; shorten the copy before rendering")
 
     footer = "EDUCATIONAL CONTENT • NOT FINANCIAL ADVICE"
     footer_font = _font(font_path, round(16 * scale))
