@@ -13,6 +13,7 @@ from .image_generation import OpenAIImageGenerator
 from .pipeline import load_content_brief, run_daily_pipeline
 from .copywriting import OpenAIContentWriter
 from .flow_import import load_content_draft, package_google_flow_export
+from .auto_daily import run_auto_daily
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -100,6 +101,7 @@ if __name__ == "__main__":
     load_dotenv()
     parser = argparse.ArgumentParser(description="VFX FOREX research and content tools")
     parser.add_argument("--fetch-feeds", action="store_true", help="Fetch configured official RSS/Atom feeds")
+    parser.add_argument("--run-auto-daily", action="store_true", help="Run the fully automated Gemini daily workflow")
     parser.add_argument("--feed-output", type=Path, default=ROOT / "output/research/latest_feed_items.json")
     parser.add_argument("--run-daily", action="store_true", help="Legacy OpenAI-based manual generation")
     parser.add_argument("--import-flow-export", action="store_true", help="Package a manually exported Google Flow image with reviewed copy")
@@ -117,5 +119,5 @@ if __name__ == "__main__":
         run_manual_daily(args)
     if args.import_flow_export:
         run_flow_import(args)
-    if not args.fetch_feeds and not args.run_daily and not args.import_flow_export:
+    if not args.fetch_feeds and not args.run_daily and not args.import_flow_export and not args.run_auto_daily:
         print("No network requests made. Use --fetch-feeds or --run-daily explicitly.")
