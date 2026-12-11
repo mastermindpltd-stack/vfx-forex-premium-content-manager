@@ -9,10 +9,20 @@ on:
         type: boolean
         default: false
       brief_path:
-        description: "Path to a reviewed JSON brief in the repository"
+        description: "Path to the reviewed JSON research brief"
         required: true
         type: string
         default: "data/daily_brief.json"
+      draft_path:
+        description: "Path to reviewed copy JSON"
+        required: true
+        type: string
+        default: "data/daily_draft.json"
+      flow_image_path:
+        description: "Path to the exported Google Flow image committed to the repository"
+        required: true
+        type: string
+        default: "input/google-flow/dr_wolf_daily.png"
 
 permissions:
   contents: write
@@ -23,14 +33,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-      OPENAI_MODEL: ${{ vars.OPENAI_MODEL || 'gpt-6.2-astra' }}
-      OPENAI_IMAGE_MODEL: ${{ vars.OPENAI_IMAGE_MODEL || 'gpt-image-2.5-sunburst' }}
       DR_WOLF_REFERENCE_PATH: ${{ vars.DR_WOLF_REFERENCE_PATH || 'brand/dr_wolf_reference.jpg' }}
       FONT_TANGLISH_PATH: ${{ vars.FONT_TANGLISH_PATH || '/usr/share/fonts/truetype/noto/NotoSansTamil-Regular.ttf' }}
       FONT_ENGLISH_PATH: ${{ vars.FONT_ENGLISH_PATH || '/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf' }}
       FONT_HINDI_PATH: ${{ vars.FONT_HINDI_PATH || '/usr/share/fonts/truetype/noto/NotoSansDevanagari-Regular.ttf' }}
       BRIEF_PATH: ${{ inputs.brief_path }}
+      DRAFT_PATH: ${{ inputs.draft_path }}
+      FLOW_IMAGE_PATH: ${{ inputs.flow_image_path }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -51,11 +60,10 @@ jobs:
           python - <<'PY'
           import os
           from pathlib import Path
-          brief = Path(os.environ["BRIEF_PATH"])
-          if brief.is_absolute() or ".." in brief.parts or not brief.is_file():
-              raise SystemExit("Brief must be an existing repository-relative JSON file.")
-          if not os.environ.get("OPENAI_API_KEY"):
-              raise SystemExit("OPENAI_API_KEY GitHub Secret is required.")
+          for key in ("BRIEF_PATH", "DRAFT_PATH", "FLOW_IMAGE_PATH"):
+              path = Path(os.environ[key])
+              if path.is_absolute() or ".." in path.parts or not path.is_file():
+                  raise SystemExit(f"{key} must be an existing repository-relative file: {path}")
           required_assets = (
               "DR_WOLF_REFERENCE_PATH",
               "FONT_TANGLISH_PATH",
@@ -74,9 +82,9 @@ jobs:
           ):
               raise SystemExit("DR_WOLF_REFERENCE_PATH must point to an approved file inside brand/.")
           PY
-      - name: Generate reviewed daily pack
+      - name: Package reviewed Google Flow export
         run: |
-          python -m backend.research.cli --run-daily --brief "$BRIEF_PATH" --approve-dr-wolf-reference
+          python -m backend.research.cli --import-flow-export --brief "$BRIEF_PATH" --draft "$DRAFT_PATH" --flow-image "$FLOW_IMAGE_PATH"
       - name: Build dashboard
         working-directory: frontend
         run: |
